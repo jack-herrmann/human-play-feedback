@@ -1,0 +1,511 @@
+{
+  "$defs": {
+    "ArchiveRef": {
+      "additionalProperties": false,
+      "description": "Pointer into the external research archive (never an absolute path).",
+      "properties": {
+        "archive_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Archive Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "archive_id",
+        "relative_path"
+      ],
+      "title": "ArchiveRef",
+      "type": "object"
+    },
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "DataOrigin": {
+      "description": "Where a record came from. The two values never share a storage zone.",
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "JsonValue": {},
+    "LLMCall": {
+      "additionalProperties": false,
+      "properties": {
+        "completion_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completion Tokens"
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latency Ms"
+        },
+        "llm_config_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Llm Config Id",
+          "type": "string"
+        },
+        "prompt_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "prompt_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Tokens"
+        },
+        "response_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response Id"
+        }
+      },
+      "required": [
+        "llm_config_id",
+        "prompt_sha256"
+      ],
+      "title": "LLMCall",
+      "type": "object"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "description": "Origin tag carried by every data record.\n\nfresh    -> produced by a runner in this repository: run_id and manifest_sha256 required\narchived -> imported from the external archive: archive_ref required",
+      "properties": {
+        "archive_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest Sha256"
+        },
+        "origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "Phase": {
+      "enum": [
+        "optimization",
+        "evaluation"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "TraceEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "system",
+            "observation",
+            "llm_call",
+            "action",
+            "human_action",
+            "vote",
+            "elimination",
+            "explorer_branch",
+            "game_end"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "llm_call": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LLMCall"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "payload": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Payload",
+          "type": "object"
+        },
+        "phase": {
+          "description": "Game phase label, e.g. 'discussion' or 'vote'",
+          "title": "Phase",
+          "type": "string"
+        },
+        "round": {
+          "minimum": 0,
+          "title": "Round",
+          "type": "integer"
+        },
+        "seat": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seat"
+        }
+      },
+      "required": [
+        "index",
+        "round",
+        "phase",
+        "kind"
+      ],
+      "title": "TraceEvent",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/trace.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "context_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Replay context this trace is a branch of; branches of one context share the decision state and differ in response_variant",
+      "title": "Context Id"
+    },
+    "evaluation_slot_key": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Evaluation slot shared by every arm on it (see GameOutcome)",
+      "title": "Evaluation Slot Key"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/TraceEvent"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "explorer_seat": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explorer Seat"
+    },
+    "focal_role": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Focal Role"
+    },
+    "focal_seat": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The one seat playing prompt_version_id (set by the fresh runner)",
+      "title": "Focal Seat"
+    },
+    "game_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Game Id",
+      "type": "string"
+    },
+    "human_adapter": {
+      "anyOf": [
+        {
+          "enum": [
+            "live_human",
+            "archived_replay"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Human Adapter"
+    },
+    "iteration": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Iteration"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    },
+    "opponent_family": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Opponent Family"
+    },
+    "parent_replay_point_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Set when this trace is a branch replayed from a replay point",
+      "title": "Parent Replay Point Id"
+    },
+    "phase": {
+      "$ref": "#/$defs/Phase"
+    },
+    "prompt_version_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Prompt Version Id",
+      "type": "string"
+    },
+    "response_variant": {
+      "anyOf": [
+        {
+          "enum": [
+            "contradiction",
+            "silence",
+            "endorsement"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Controlled response given to the focal request in this replay branch",
+      "title": "Response Variant"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "status": {
+      "default": "resolved",
+      "enum": [
+        "resolved",
+        "unresolved"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "test_population": {
+      "anyOf": [
+        {
+          "enum": [
+            "human_present",
+            "unseen_ai"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Frozen-evaluation pool; never set for optimization traces",
+      "title": "Test Population"
+    },
+    "trace_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "training_condition": {
+      "$ref": "#/$defs/Condition",
+      "description": "Arm whose optimization produced the prompt (H, S, E) or baseline"
+    }
+  },
+  "required": [
+    "lineage",
+    "trace_id",
+    "game_id",
+    "experiment_id",
+    "training_condition",
+    "phase",
+    "seed",
+    "prompt_version_id",
+    "events"
+  ],
+  "title": "Trace",
+  "type": "object"
+}

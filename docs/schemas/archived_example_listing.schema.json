@@ -1,0 +1,179 @@
+{
+  "$defs": {
+    "ArchivedExample": {
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "enum": [
+            "archive_unavailable",
+            "ready",
+            "missing_files",
+            "count_mismatch"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "eligibility": {
+          "title": "Eligibility",
+          "type": "string"
+        },
+        "entry_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Entry Id",
+          "type": "string"
+        },
+        "is_paper_result": {
+          "const": false,
+          "default": false,
+          "title": "Is Paper Result",
+          "type": "boolean"
+        },
+        "paper_condition": {
+          "default": null,
+          "title": "Paper Condition",
+          "type": "null"
+        },
+        "phase": {
+          "const": "archived_example",
+          "title": "Phase",
+          "type": "string"
+        },
+        "pool": {
+          "const": "AI_only",
+          "title": "Pool",
+          "type": "string"
+        },
+        "record_kind": {
+          "title": "Record Kind",
+          "type": "string"
+        },
+        "release_form": {
+          "title": "Release Form",
+          "type": "string"
+        },
+        "release_status": {
+          "title": "Release Status",
+          "type": "string"
+        },
+        "source_collection": {
+          "$ref": "#/$defs/SourceCollection"
+        },
+        "source_condition": {
+          "enum": [
+            "ai_only_explorer_acceptance",
+            "ai_only_live_runner_smoke"
+          ],
+          "title": "Source Condition",
+          "type": "string"
+        },
+        "source_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Paths",
+          "type": "array"
+        },
+        "source_run_label": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Run Label"
+        }
+      },
+      "required": [
+        "entry_id",
+        "source_collection",
+        "source_condition",
+        "source_run_label",
+        "phase",
+        "pool",
+        "record_kind",
+        "release_form",
+        "eligibility",
+        "release_status",
+        "availability",
+        "source_paths"
+      ],
+      "title": "ArchivedExample",
+      "type": "object"
+    },
+    "SourceCollection": {
+      "enum": [
+        "explorer_acceptance",
+        "live_runner_smoke"
+      ],
+      "title": "SourceCollection",
+      "type": "string"
+    }
+  },
+  "$id": "humanplay/0.1.0/archived_example_listing.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "archive_status": {
+      "enum": [
+        "available",
+        "archive_unavailable"
+      ],
+      "title": "Archive Status",
+      "type": "string"
+    },
+    "disclaimer": {
+      "default": "Archived examples from source collections explorer_acceptance and live_runner_smoke. They are AI-only records kept under their original collection label. They are not H, S, E or baseline lineages and are not paper results; do not compare or pool them with H/S/E outcomes.",
+      "minLength": 1,
+      "title": "Disclaimer",
+      "type": "string"
+    },
+    "evidence_scope": {
+      "const": "archived_example",
+      "default": "archived_example",
+      "title": "Evidence Scope",
+      "type": "string"
+    },
+    "examples": {
+      "items": {
+        "$ref": "#/$defs/ArchivedExample"
+      },
+      "title": "Examples",
+      "type": "array"
+    },
+    "is_paper_result": {
+      "const": false,
+      "default": false,
+      "title": "Is Paper Result",
+      "type": "boolean"
+    },
+    "manifest_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "paper_conditions_covered": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 0,
+      "title": "Paper Conditions Covered",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "archive_status",
+    "examples"
+  ],
+  "title": "ArchivedExampleListing",
+  "type": "object"
+}

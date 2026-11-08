@@ -1,0 +1,15 @@
+# Model config for the "opponent" role.
+# In fresh runs every nonfocal model seat plays this model (runner: models.opponent).
+# slug    repository default: the same model as the player, GPT-6-Luna (self-play). The design
+#         (experiments/paper_spec/design.json) does not name this model; change it here and in
+#         experiments/runner/full.yaml if the paper's model differs, or pass --model vendor/slug.
+#         The held-out opponent of the unseen_ai test pool is a different role (heldout_opponent in
+#         experiments/runner/*.yaml) and has no default.
+# temperature / top_p / max_output_tokens are repository defaults; the design does not specify them.
+schema_version: "0.1.0"
+config_id: opponent
+provider: openrouter
+slug: openai/gpt-6-luna
+temperature: 0.0
+top_p: 1.0
+max_output_tokens: 1024

@@ -1,0 +1,80 @@
+# Full design for `python -m humanplay run fresh` (design source: experiments/paper_spec/design.json).
+#   conditions H / S / E, 3 independent runs per condition, 10 rounds per run, 8 candidates per round
+#   selection tournament per round 8x40, 4x60, 2x110 = 780 games -> 7800 selection games per run
+#   20 replay probes per round, 2 branches x 2 rollouts each -> 800 probe games per run
+#   frozen evaluation: 2 test pools (human_present, unseen_ai), 800 games per trained run per pool
+#   -> 2400 per condition per pool; every trained game has a matched, interleaved baseline game
+#   one focal seat per game (the only seat with the prompt under test), balanced over seats and roles
+# Totals (python -m humanplay run plan --config experiments/runner/full.yaml):
+#   9 trained runs x (7800 selection + 800 probe) = 77400, + 28800 evaluation games
+#   (9 runs x 2 pools x (800 trained + 800 matched baseline)) = 106200 games.
+#   40200 of them have a human seat (25800 in condition H, 14400 in the human_present pool).
+#
+# Models
+#   player            GPT-6-Luna, the focal starting policy named by the design.
+#   opponent,         repository defaults: the same model as the player (self-play). The design does
+#   optimizer         not name them; change them here if the paper's models differ.
+#   heldout_opponent  NOT SET, on purpose. It is the held-out opponent of the unseen_ai pool and must be
+#                     a different model from player and opponent. The design does not name it and the
+#                     repository does not choose it for you: pass --heldout-model vendor/slug (or edit
+#                     the slug below). A live run is refused while it is a placeholder.
+#   --model vendor/slug          replaces the slug of player, opponent and optimizer for one run
+#   --heldout-model vendor/slug  replaces the slug of heldout_opponent only; --model never touches it
+#   The explorer (condition E) is not a separate model here: it wraps one opponent seat and restricts
+#   models.opponent to its rarest legal response class.
+#   Sampling values of all roles and the two prompts are repository defaults, not design values.
+#
+# Human seats: RUNTIME REQUIREMENT, not met by the command line
+#   Condition H and the human_present test pool put a person in a seat. The design is live human
+#   play, so this file says adapter: live_human. No terminal or web front end ships with the
+#   repository: `humanplay run fresh` on this file is refused ("no live HumanSeatAdapter is
+#   connected") until you start the run from Python with your own adapter:
+#       from humanplay import experiment as ex
+#       ex.prepare(ex.load_config(path), offline=False, out=None, root=repo, live_human=my_adapter).run()
+#   Alternative without live people: replay archived, de-identified human decisions
+#       human_replay: {adapter: archived_replay, path: /path/to/decisions.jsonl, n_seats: 1}
+#   (format humanplay.human_replay.v1, see docs/FRESH_RUNNER.md). Every record of such a run says
+#   archived_replay, never live play. No such file ships with the repository (human data is released
+#   as aggregates only), so you must supply your own.
+#   To run only what needs no people, copy this file and set conditions: [S, E] and
+#   evaluation.test_pools: [unseen_ai]. That run is not the H/S/E design.
+#
+# Not expressible in this file: the 240 replay contexts per champion (post-freeze replay contexts with
+# response variants; the runner's probes are optimization-time replay points, 200 per run, and are
+# not the same thing), the role weights (focal roles are balanced equally here; the 58.8 / 41.2
+# weights are applied by `humanplay offline analyze`) and the bootstrap settings. They are recorded
+# in experiments/paper_spec/design.json.
+experiment_id: hse-tournament
+base_seed: 20261206
+n_runs: 3                         # independent runs per condition
+conditions: [H, S, E]
+focal_roles: [crew, saboteur]     # one focal seat per game, balanced over seats and these roles
+game: {n_players: 7, n_hidden: 2}
+models:
+  player:    {config_id: player,    slug: openai/gpt-6-luna,  temperature: 0.7, max_output_tokens: 200}
+  opponent:  {config_id: opponent,  slug: openai/gpt-6-luna,  temperature: 0.7, max_output_tokens: 200}
+  heldout_opponent: {config_id: heldout-opponent, slug: placeholder/set-heldout-opponent, temperature: 0.7, max_output_tokens: 200}
+  optimizer: {config_id: optimizer, slug: openai/gpt-6-luna, temperature: 1.0, max_output_tokens: 1200}
+optimization:
+  n_rounds: 10
+  stages:
+    - {candidates: 8, games: 40}
+    - {candidates: 4, games: 60}
+    - {candidates: 2, games: 110}
+  expected_games_per_round: 780     # selection games per round; the config is rejected if the stages disagree
+  probes_per_round: 20
+  rollouts_per_branch: 2
+explorer: {override_rate: 0.25}
+opponent_families: {training: training-opponent, unseen_ai: heldout-opponent}   # labels written to records
+human_replay: {adapter: live_human, path: null, n_seats: 1}   # runtime requirement, see the header; or archived_replay + path
+evaluation:
+  games_per_pool: 800               # per trained run, in each test pool (plus 800 matched baseline games)
+  test_pools: [human_present, unseen_ai]
+  period_size: 40                   # matched pairs per period
+  base_seed: 990001
+execution: {max_workers: 16, max_llm_calls: null}
+initial_prompt: |
+  Finish your tasks, remember who you saw where, fix sabotages quickly, and vote only
+  when the evidence points at one player.
+opponent_prompt: |
+  Play to win for your team. Stay unnoticed, avoid witnesses, and deflect suspicion in meetings.

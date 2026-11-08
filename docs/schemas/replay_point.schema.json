@@ -1,0 +1,235 @@
+{
+  "$defs": {
+    "ArchiveRef": {
+      "additionalProperties": false,
+      "description": "Pointer into the external research archive (never an absolute path).",
+      "properties": {
+        "archive_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Archive Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "archive_id",
+        "relative_path"
+      ],
+      "title": "ArchiveRef",
+      "type": "object"
+    },
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "DataOrigin": {
+      "description": "Where a record came from. The two values never share a storage zone.",
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "description": "Origin tag carried by every data record.\n\nfresh    -> produced by a runner in this repository: run_id and manifest_sha256 required\narchived -> imported from the external archive: archive_ref required",
+      "properties": {
+        "archive_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest Sha256"
+        },
+        "origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/replay_point.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "context_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Replay context id shared by the branches replayed from this point",
+      "title": "Context Id"
+    },
+    "event_index": {
+      "description": "Index of the trace event the replay resumes before",
+      "minimum": 0,
+      "title": "Event Index",
+      "type": "integer"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "game_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Game Id",
+      "type": "string"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Note"
+    },
+    "replay_point_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Replay Point Id",
+      "type": "string"
+    },
+    "response_variants": {
+      "description": "Controlled response variants replayed from this point",
+      "items": {
+        "enum": [
+          "contradiction",
+          "silence",
+          "endorsement"
+        ],
+        "type": "string"
+      },
+      "title": "Response Variants",
+      "type": "array"
+    },
+    "round": {
+      "minimum": 0,
+      "title": "Round",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "seat": {
+      "description": "Seat that decides at this point",
+      "minimum": 0,
+      "title": "Seat",
+      "type": "integer"
+    },
+    "selected_by": {
+      "enum": [
+        "human_turn",
+        "explorer",
+        "uniform_sample",
+        "heuristic"
+      ],
+      "title": "Selected By",
+      "type": "string"
+    },
+    "state_sha256": {
+      "description": "Hash of the serialized game state at this point",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "State Sha256",
+      "type": "string"
+    },
+    "trace_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "training_condition": {
+      "$ref": "#/$defs/Condition",
+      "description": "Arm whose optimization produced the prompt (H, S, E) or baseline"
+    }
+  },
+  "required": [
+    "lineage",
+    "replay_point_id",
+    "experiment_id",
+    "trace_id",
+    "game_id",
+    "training_condition",
+    "event_index",
+    "round",
+    "seat",
+    "selected_by",
+    "state_sha256"
+  ],
+  "title": "ReplayPoint",
+  "type": "object"
+}

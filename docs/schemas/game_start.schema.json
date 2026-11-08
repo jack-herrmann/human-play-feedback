@@ -1,0 +1,279 @@
+{
+  "$defs": {
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "Phase": {
+      "enum": [
+        "optimization",
+        "evaluation"
+      ],
+      "title": "Phase",
+      "type": "string"
+    }
+  },
+  "$id": "humanplay/0.1.0/game_start.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "evaluation_slot_key": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evaluation Slot Key"
+    },
+    "experiment_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Experiment Id"
+    },
+    "explorer_seat": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explorer Seat"
+    },
+    "focal_role": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Focal Role",
+      "type": "string"
+    },
+    "focal_seat": {
+      "minimum": 0,
+      "title": "Focal Seat",
+      "type": "integer"
+    },
+    "focal_team": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Focal Team"
+    },
+    "game_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Game Id",
+      "type": "string"
+    },
+    "human_adapter": {
+      "anyOf": [
+        {
+          "enum": [
+            "live_human",
+            "archived_replay"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Human Adapter"
+    },
+    "human_seats": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "title": "Human Seats",
+      "type": "array"
+    },
+    "iteration": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Iteration"
+    },
+    "match_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Match Id"
+    },
+    "n_human_seats": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "N Human Seats"
+    },
+    "opponent_family": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Opponent Family"
+    },
+    "parent_replay_point_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Replay Point Id"
+    },
+    "period": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Period"
+    },
+    "phase": {
+      "$ref": "#/$defs/Phase"
+    },
+    "prompt_version_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompt Version Id"
+    },
+    "run_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "started_utc": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started Utc"
+    },
+    "test_population": {
+      "anyOf": [
+        {
+          "enum": [
+            "human_present",
+            "unseen_ai"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Test Population"
+    },
+    "trace_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Id"
+    },
+    "training_condition": {
+      "$ref": "#/$defs/Condition",
+      "description": "Arm whose optimization produced the prompt (H, S, E) or baseline"
+    }
+  },
+  "required": [
+    "run_id",
+    "game_id",
+    "training_condition",
+    "phase",
+    "seed",
+    "focal_seat",
+    "focal_role"
+  ],
+  "title": "GameStart",
+  "type": "object"
+}

@@ -1,0 +1,303 @@
+{
+  "$defs": {
+    "HumanReleasePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "min_cell_size": {
+          "minimum": 5,
+          "title": "Min Cell Size",
+          "type": "integer"
+        },
+        "record_schema": {
+          "const": "human_aggregate",
+          "title": "Record Schema",
+          "type": "string"
+        },
+        "redacted_human_transcripts_found": {
+          "const": false,
+          "title": "Redacted Human Transcripts Found",
+          "type": "boolean"
+        },
+        "release_form": {
+          "const": "aggregate_only",
+          "title": "Release Form",
+          "type": "string"
+        },
+        "transcript_release": {
+          "const": "forbidden",
+          "title": "Transcript Release",
+          "type": "string"
+        }
+      },
+      "required": [
+        "redacted_human_transcripts_found",
+        "transcript_release",
+        "release_form",
+        "record_schema",
+        "min_cell_size",
+        "basis"
+      ],
+      "title": "HumanReleasePolicy",
+      "type": "object"
+    },
+    "ReleaseEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "eligibility": {
+          "enum": [
+            "eligible_pending_checks",
+            "eligible",
+            "ineligible"
+          ],
+          "title": "Eligibility",
+          "type": "string"
+        },
+        "eligibility_basis": {
+          "minLength": 1,
+          "title": "Eligibility Basis",
+          "type": "string"
+        },
+        "entry_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Entry Id",
+          "type": "string"
+        },
+        "expected_count": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Completed games, summed over source_paths",
+          "title": "Expected Count"
+        },
+        "is_paper_result": {
+          "const": false,
+          "default": false,
+          "title": "Is Paper Result",
+          "type": "boolean"
+        },
+        "paper_condition": {
+          "default": null,
+          "description": "Always null: never an H/S/E/baseline lineage",
+          "title": "Paper Condition",
+          "type": "null"
+        },
+        "phase": {
+          "const": "archived_example",
+          "title": "Phase",
+          "type": "string"
+        },
+        "pool": {
+          "const": "AI_only",
+          "title": "Pool",
+          "type": "string"
+        },
+        "provenance_basis": {
+          "enum": [
+            "attested_in_task_brief",
+            "probed_on_disk"
+          ],
+          "title": "Provenance Basis",
+          "type": "string"
+        },
+        "record_kind": {
+          "enum": [
+            "transcript_collection",
+            "transcript",
+            "game_record"
+          ],
+          "title": "Record Kind",
+          "type": "string"
+        },
+        "release_form": {
+          "enum": [
+            "full_trace",
+            "compressed_summary"
+          ],
+          "title": "Release Form",
+          "type": "string"
+        },
+        "release_status": {
+          "enum": [
+            "import_pending",
+            "released",
+            "withheld"
+          ],
+          "title": "Release Status",
+          "type": "string"
+        },
+        "source_collection": {
+          "$ref": "#/$defs/SourceCollection"
+        },
+        "source_condition": {
+          "enum": [
+            "ai_only_explorer_acceptance",
+            "ai_only_live_runner_smoke"
+          ],
+          "title": "Source Condition",
+          "type": "string"
+        },
+        "source_paths": {
+          "items": {
+            "$ref": "#/$defs/SourcePath"
+          },
+          "minItems": 1,
+          "title": "Source Paths",
+          "type": "array"
+        },
+        "source_run_label": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Directory name in the archive, copied verbatim and not interpreted",
+          "title": "Source Run Label"
+        }
+      },
+      "required": [
+        "entry_id",
+        "source_collection",
+        "source_condition",
+        "phase",
+        "pool",
+        "record_kind",
+        "source_paths",
+        "provenance_basis",
+        "eligibility",
+        "eligibility_basis",
+        "release_form",
+        "release_status",
+        "description"
+      ],
+      "title": "ReleaseEntry",
+      "type": "object"
+    },
+    "SourceCollection": {
+      "enum": [
+        "explorer_acceptance",
+        "live_runner_smoke"
+      ],
+      "title": "SourceCollection",
+      "type": "string"
+    },
+    "SourcePath": {
+      "additionalProperties": false,
+      "description": "One exact location in the archive. ``sha256`` stays null until a probe reads the file.",
+      "properties": {
+        "path": {
+          "pattern": "^/[^\\x00]*[^/\\x00]$",
+          "title": "Path",
+          "type": "string"
+        },
+        "path_basis": {
+          "description": "exact: path given verbatim. companion_pattern: file name derived from the stated naming pattern and to be confirmed by the first probe with the archive mounted.",
+          "enum": [
+            "exact",
+            "companion_pattern"
+          ],
+          "title": "Path Basis",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "games_dir",
+            "run_dir",
+            "transcript",
+            "summary",
+            "measure"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "role",
+        "path",
+        "path_basis"
+      ],
+      "title": "SourcePath",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/data_release_manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "archive_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Archive Id",
+      "type": "string"
+    },
+    "archive_root": {
+      "pattern": "^/[^\\x00]*[^/\\x00]$",
+      "title": "Archive Root",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/ReleaseEntry"
+      },
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+    },
+    "human_release": {
+      "$ref": "#/$defs/HumanReleasePolicy"
+    },
+    "manifest_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "archive_id",
+    "archive_root",
+    "entries",
+    "human_release"
+  ],
+  "title": "ReleaseManifest",
+  "type": "object"
+}

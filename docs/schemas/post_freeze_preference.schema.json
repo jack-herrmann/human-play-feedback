@@ -1,0 +1,223 @@
+{
+  "$defs": {
+    "ArchiveRef": {
+      "additionalProperties": false,
+      "description": "Pointer into the external research archive (never an absolute path).",
+      "properties": {
+        "archive_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Archive Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "archive_id",
+        "relative_path"
+      ],
+      "title": "ArchiveRef",
+      "type": "object"
+    },
+    "DataOrigin": {
+      "description": "Where a record came from. The two values never share a storage zone.",
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "description": "Origin tag carried by every data record.\n\nfresh    -> produced by a runner in this repository: run_id and manifest_sha256 required\narchived -> imported from the external archive: archive_ref required",
+      "properties": {
+        "archive_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest Sha256"
+        },
+        "origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/post_freeze_preference.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One post-freeze comparison: a rater saw two frozen champions and chose one or skipped.\n\n``exposure_order`` lists the two conditions in the order they were shown. ``choice`` is\nthe preferred condition; a skipped comparison has ``skipped = true`` and no choice.\n``ratings`` are paired: when present they hold one rating for each exposed condition.\nThese records are separate from ``Preference``, which drives prompt optimization.",
+  "properties": {
+    "annotator_id": {
+      "description": "Pseudonymous rater id",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Annotator Id",
+      "type": "string"
+    },
+    "choice": {
+      "anyOf": [
+        {
+          "enum": [
+            "H",
+            "S",
+            "E"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Choice"
+    },
+    "context_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Replay context shown, if any",
+      "title": "Context Id"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "exposure_order": {
+      "description": "The two conditions compared, in the order they were shown",
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "enum": [
+            "H",
+            "S",
+            "E"
+          ],
+          "type": "string"
+        },
+        {
+          "enum": [
+            "H",
+            "S",
+            "E"
+          ],
+          "type": "string"
+        }
+      ],
+      "title": "Exposure Order",
+      "type": "array"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    },
+    "preference_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Preference Id",
+      "type": "string"
+    },
+    "ratings": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "H",
+              "S",
+              "E"
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Paired ratings: one per exposed condition",
+      "title": "Ratings"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "skipped": {
+      "default": false,
+      "title": "Skipped",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "lineage",
+    "preference_id",
+    "experiment_id",
+    "annotator_id",
+    "exposure_order"
+  ],
+  "title": "PostFreezePreference",
+  "type": "object"
+}

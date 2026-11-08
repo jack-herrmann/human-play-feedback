@@ -1,0 +1,270 @@
+{
+  "$defs": {
+    "EntryPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "entry_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Entry Id",
+          "type": "string"
+        },
+        "expected_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Count"
+        },
+        "observed_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Count"
+        },
+        "paper_condition": {
+          "default": null,
+          "title": "Paper Condition",
+          "type": "null"
+        },
+        "paths": {
+          "items": {
+            "$ref": "#/$defs/PathProbe"
+          },
+          "title": "Paths",
+          "type": "array"
+        },
+        "phase": {
+          "const": "archived_example",
+          "title": "Phase",
+          "type": "string"
+        },
+        "pool": {
+          "const": "AI_only",
+          "title": "Pool",
+          "type": "string"
+        },
+        "release_form": {
+          "enum": [
+            "full_trace",
+            "compressed_summary"
+          ],
+          "title": "Release Form",
+          "type": "string"
+        },
+        "source_collection": {
+          "$ref": "#/$defs/SourceCollection"
+        },
+        "source_condition": {
+          "enum": [
+            "ai_only_explorer_acceptance",
+            "ai_only_live_runner_smoke"
+          ],
+          "title": "Source Condition",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "archive_unavailable",
+            "ready",
+            "missing_files",
+            "count_mismatch"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry_id",
+        "source_collection",
+        "source_condition",
+        "phase",
+        "pool",
+        "release_form",
+        "status",
+        "expected_count",
+        "observed_count",
+        "paths"
+      ],
+      "title": "EntryPlan",
+      "type": "object"
+    },
+    "ImportStep": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "minLength": 1,
+          "title": "Action",
+          "type": "string"
+        },
+        "implemented": {
+          "title": "Implemented",
+          "type": "boolean"
+        },
+        "name": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "step": {
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step",
+        "name",
+        "action",
+        "implemented"
+      ],
+      "title": "ImportStep",
+      "type": "object"
+    },
+    "PathProbe": {
+      "additionalProperties": false,
+      "properties": {
+        "n_transcripts": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "*.jsonl.gz files below a games_dir",
+          "title": "N Transcripts"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "probed_path": {
+          "title": "Probed Path",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "status": {
+          "enum": [
+            "found",
+            "missing",
+            "archive_unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "path",
+        "probed_path",
+        "status"
+      ],
+      "title": "PathProbe",
+      "type": "object"
+    },
+    "SourceCollection": {
+      "enum": [
+        "explorer_acceptance",
+        "live_runner_smoke"
+      ],
+      "title": "SourceCollection",
+      "type": "string"
+    }
+  },
+  "$id": "humanplay/0.1.0/import_plan.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "archive_root": {
+      "title": "Archive Root",
+      "type": "string"
+    },
+    "archive_status": {
+      "enum": [
+        "available",
+        "archive_unavailable"
+      ],
+      "title": "Archive Status",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/EntryPlan"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "manifest_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Manifest Id",
+      "type": "string"
+    },
+    "probed_root": {
+      "title": "Probed Root",
+      "type": "string"
+    },
+    "records_written": {
+      "const": 0,
+      "default": 0,
+      "title": "Records Written",
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/ImportStep"
+      },
+      "title": "Steps",
+      "type": "array"
+    },
+    "writes_to_archive": {
+      "const": false,
+      "default": false,
+      "title": "Writes To Archive",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "manifest_id",
+    "archive_root",
+    "probed_root",
+    "archive_status",
+    "entries",
+    "steps"
+  ],
+  "title": "ImportPlan",
+  "type": "object"
+}

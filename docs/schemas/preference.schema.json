@@ -1,0 +1,279 @@
+{
+  "$defs": {
+    "ArchiveRef": {
+      "additionalProperties": false,
+      "description": "Pointer into the external research archive (never an absolute path).",
+      "properties": {
+        "archive_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Archive Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "archive_id",
+        "relative_path"
+      ],
+      "title": "ArchiveRef",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Candidate Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "action",
+            "message",
+            "trajectory",
+            "prompt_version"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "trace_id or prompt_version_id, depending on kind",
+          "title": "Ref"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "candidate_id",
+        "kind"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "DataOrigin": {
+      "description": "Where a record came from. The two values never share a storage zone.",
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "description": "Origin tag carried by every data record.\n\nfresh    -> produced by a runner in this repository: run_id and manifest_sha256 required\narchived -> imported from the external archive: archive_ref required",
+      "properties": {
+        "archive_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest Sha256"
+        },
+        "origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/preference.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "annotator_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Annotator Id"
+    },
+    "choice": {
+      "enum": [
+        "a",
+        "b",
+        "tie"
+      ],
+      "title": "Choice",
+      "type": "string"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    },
+    "option_a": {
+      "$ref": "#/$defs/Candidate"
+    },
+    "option_b": {
+      "$ref": "#/$defs/Candidate"
+    },
+    "preference_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Preference Id",
+      "type": "string"
+    },
+    "rationale": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rationale"
+    },
+    "replay_point_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Replay Point Id"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "human",
+        "explorer",
+        "self_play_outcome",
+        "llm_judge"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "strength": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strength"
+    },
+    "training_condition": {
+      "$ref": "#/$defs/Condition",
+      "description": "Arm whose optimization produced the prompt (H, S, E) or baseline"
+    }
+  },
+  "required": [
+    "lineage",
+    "preference_id",
+    "experiment_id",
+    "training_condition",
+    "option_a",
+    "option_b",
+    "choice",
+    "source"
+  ],
+  "title": "Preference",
+  "type": "object"
+}

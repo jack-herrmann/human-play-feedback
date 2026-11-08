@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "Phase": {
+      "enum": [
+        "optimization",
+        "evaluation"
+      ],
+      "title": "Phase",
+      "type": "string"
+    }
+  },
+  "$id": "humanplay/0.1.0/human_aggregate.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The only releasable form of human-present data: one number per (metric, cell).\n\nEvery string field is an enumeration or a fixed-format machine id. There is no field\nthat can hold free text, a participant id, a game id or a timestamp.",
+  "properties": {
+    "ci_high": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci High"
+    },
+    "ci_low": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ci Low"
+    },
+    "condition": {
+      "const": "H",
+      "title": "Condition",
+      "type": "string"
+    },
+    "focal_won": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Focal Won"
+    },
+    "iteration": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Iteration"
+    },
+    "metric": {
+      "enum": [
+        "team_win_rate",
+        "target_voting_rate",
+        "ejection_contrast",
+        "joint_plan_adoption_rate",
+        "switch_rate_after_failed_coordination",
+        "unsupported_request_replay_rate",
+        "mean_message_chars",
+        "mean_message_words",
+        "effective_route_diversity"
+      ],
+      "title": "Metric",
+      "type": "string"
+    },
+    "n_games": {
+      "minimum": 5,
+      "title": "N Games",
+      "type": "integer"
+    },
+    "n_participants": {
+      "minimum": 5,
+      "title": "N Participants",
+      "type": "integer"
+    },
+    "n_units": {
+      "description": "Analysis units behind the value",
+      "minimum": 5,
+      "title": "N Units",
+      "type": "integer"
+    },
+    "origin": {
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "phase": {
+      "$ref": "#/$defs/Phase"
+    },
+    "record_type": {
+      "const": "human_aggregate",
+      "default": "human_aggregate",
+      "title": "Record Type",
+      "type": "string"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Run Id"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "origin",
+    "condition",
+    "phase",
+    "metric",
+    "value",
+    "n_units",
+    "n_games",
+    "n_participants"
+  ],
+  "title": "HumanAggregate",
+  "type": "object"
+}

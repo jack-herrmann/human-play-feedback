@@ -1,0 +1,301 @@
+{
+  "$defs": {
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "ConditionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "condition": {
+          "$ref": "#/$defs/Condition"
+        },
+        "explorer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExplorerSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "human_seats": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Human Seats",
+          "type": "integer"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "optimization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OptimizationSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "condition",
+        "label"
+      ],
+      "title": "ConditionSpec",
+      "type": "object"
+    },
+    "EvaluationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "base_seed": {
+          "minimum": 0,
+          "title": "Base Seed",
+          "type": "integer"
+        },
+        "n_games_per_condition": {
+          "minimum": 1,
+          "title": "N Games Per Condition",
+          "type": "integer"
+        },
+        "paired_seeds": {
+          "default": true,
+          "description": "Use the same evaluation seeds for every condition",
+          "title": "Paired Seeds",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "n_games_per_condition",
+        "base_seed"
+      ],
+      "title": "EvaluationSpec",
+      "type": "object"
+    },
+    "ExplorerSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "branches_per_replay_point": {
+          "minimum": 2,
+          "title": "Branches Per Replay Point",
+          "type": "integer"
+        },
+        "replay_points_per_game": {
+          "minimum": 1,
+          "title": "Replay Points Per Game",
+          "type": "integer"
+        },
+        "strategy": {
+          "minLength": 1,
+          "title": "Strategy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategy",
+        "replay_points_per_game",
+        "branches_per_replay_point"
+      ],
+      "title": "ExplorerSpec",
+      "type": "object"
+    },
+    "GameSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "focal_team": {
+          "description": "Team whose prompt is being optimized",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Focal Team",
+          "type": "string"
+        },
+        "game_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Game Id",
+          "type": "string"
+        },
+        "max_rounds": {
+          "minimum": 1,
+          "title": "Max Rounds",
+          "type": "integer"
+        },
+        "n_players": {
+          "minimum": 3,
+          "title": "N Players",
+          "type": "integer"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/RoleSpec"
+          },
+          "minItems": 2,
+          "title": "Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "game_id",
+        "n_players",
+        "roles",
+        "max_rounds",
+        "focal_team"
+      ],
+      "title": "GameSpec",
+      "type": "object"
+    },
+    "OptimizationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "feedback_source": {
+          "enum": [
+            "human_play",
+            "self_play",
+            "explorer_self_play"
+          ],
+          "title": "Feedback Source",
+          "type": "string"
+        },
+        "games_per_iteration": {
+          "minimum": 1,
+          "title": "Games Per Iteration",
+          "type": "integer"
+        },
+        "n_iterations": {
+          "minimum": 1,
+          "title": "N Iterations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "feedback_source",
+        "n_iterations",
+        "games_per_iteration"
+      ],
+      "title": "OptimizationSpec",
+      "type": "object"
+    },
+    "RoleSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "name": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "team": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Team",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "team",
+        "count"
+      ],
+      "title": "RoleSpec",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/experiment_manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "conditions": {
+      "items": {
+        "$ref": "#/$defs/ConditionSpec"
+      },
+      "minItems": 1,
+      "title": "Conditions",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "evaluation": {
+      "$ref": "#/$defs/EvaluationSpec"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "game": {
+      "$ref": "#/$defs/GameSpec"
+    },
+    "initial_prompt_file": {
+      "description": "Path, relative to the manifest, of the starting (baseline) prompt",
+      "minLength": 1,
+      "title": "Initial Prompt File",
+      "type": "string"
+    },
+    "llms": {
+      "additionalProperties": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+        "type": "string"
+      },
+      "description": "role -> model config id (file experiments/models/<id>.yaml)",
+      "propertyNames": {
+        "enum": [
+          "player",
+          "opponent",
+          "optimizer",
+          "explorer"
+        ]
+      },
+      "title": "Llms",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "spec_status": {
+      "description": "'placeholder' until every design parameter has been entered from the paper's reported experimental design; fresh runs refuse placeholder manifests.",
+      "enum": [
+        "placeholder",
+        "paper_spec"
+      ],
+      "title": "Spec Status",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "title",
+    "spec_status",
+    "game",
+    "conditions",
+    "evaluation",
+    "llms",
+    "initial_prompt_file"
+  ],
+  "title": "ExperimentManifest",
+  "type": "object"
+}

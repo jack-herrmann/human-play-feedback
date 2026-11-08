@@ -1,0 +1,35 @@
+# Tiny live check of the whole pipeline (same code path as full.yaml, tiny counts):
+# 1 run x conditions S and E x 1 round x (2 candidates x 1 game, then 1 x 1) + 1 probe,
+# then frozen evaluation in the unseen_ai pool only (no human seats in a smoke run): 1 game per
+# trained prompt plus its matched baseline game. 14 short games in total.
+#   export OPENROUTER_API_KEY=...   (your own key)
+#   python -m humanplay run fresh --config experiments/runner/smoke.yaml
+# max_llm_calls is a hard stop. Results from a run this small say nothing about H vs S vs E.
+experiment_id: hse-smoke
+base_seed: 7
+n_runs: 1
+conditions: [S, E]
+focal_roles: [crew, saboteur]
+game: {n_players: 5, n_hidden: 1, tasks_per_player: 2, max_ticks: 12, discussion_rounds: 1}
+models:
+  player:    {config_id: player,    slug: openai/gpt-4o-mini, temperature: 0.7, max_output_tokens: 120, request_timeout_s: 60}
+  opponent:  {config_id: opponent,  slug: openai/gpt-4o-mini, temperature: 0.7, max_output_tokens: 120, request_timeout_s: 60}
+  heldout_opponent: {config_id: heldout-opponent, slug: meta-llama/llama-3.1-8b-instruct, temperature: 0.7, max_output_tokens: 120, request_timeout_s: 60}
+  optimizer: {config_id: optimizer, slug: openai/gpt-4o-mini, temperature: 1.0, max_output_tokens: 600, request_timeout_s: 60}
+optimization:
+  n_rounds: 1
+  stages:
+    - {candidates: 2, games: 1}
+    - {candidates: 1, games: 1}
+  probes_per_round: 1
+  rollouts_per_branch: 1
+explorer: {override_rate: 0.5}
+opponent_families: {training: gpt-4o-mini, unseen_ai: llama-3.1-8b}
+human_replay: {adapter: null, path: null, n_seats: 1}
+evaluation: {games_per_pool: 1, test_pools: [unseen_ai], base_seed: 990001}
+execution: {max_workers: 4, max_llm_calls: 3000, store_observations: true}
+initial_prompt: |
+  Finish your tasks, remember who you saw where, fix sabotages quickly, and vote only
+  when the evidence points at one player.
+opponent_prompt: |
+  Play to win for your team. Stay unnoticed, avoid witnesses, and deflect suspicion in meetings.

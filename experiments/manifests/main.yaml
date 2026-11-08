@@ -1,0 +1,65 @@
+# Main experiment manifest (contract-level description of the H/S/E design).
+#
+# This file describes the same design as experiments/runner/full.yaml in the older
+# `experiment_manifest` schema. It is NOT what `humanplay run fresh` executes: the executable
+# input is experiments/runner/full.yaml. `humanplay run plan --manifest` prints the
+# contract-level plan of this file only.
+#
+# spec_status stays `placeholder`. The schema allows `paper_spec` only when every design
+# parameter has been entered from the paper's reported design, and that is not the case:
+#   - the design (experiments/paper_spec/design.json, "not_supplied") does not give the game
+#     size, the role counts, the starting prompt, the opponent / optimizer / explorer models or
+#     any sampling value; those fields below are repository defaults;
+#   - this schema cannot express 3 runs per condition, the staged tournament (8x40, 4x60,
+#     2x110), the two test pools, the matched baseline games or the 20 probes per round, so
+#     the game totals of `run plan --manifest` are not the totals of the design
+#     (106200 games, see `humanplay run plan --config experiments/runner/full.yaml`).
+# Marked per line: [design] = from design.json, [default] = repository default,
+# [schema] = closest value this schema can hold.
+schema_version: "0.1.0"
+experiment_id: main-hse
+title: Human-present vs. AI-only vs. explorer-guided self-play prompt optimization
+description: >-
+  Conditions H, S, E and the unoptimized baseline. 3 runs per condition, 10 rounds per run,
+  780 selection games per round, 800 frozen-evaluation games per run in each of two test
+  pools (human_present, unseen_ai). Executable form: experiments/runner/full.yaml.
+spec_status: placeholder
+
+game:
+  game_id: social-deduction
+  n_players: 7            # [default] same as runner/full.yaml
+  max_rounds: 40          # [default] the engine's tick limit
+  focal_team: majority    # [schema] one team only; the runner balances the focal seat over both roles
+  roles:                  # [default] same as runner/full.yaml (n_hidden: 2)
+    - {name: crew, team: majority, count: 5}
+    - {name: saboteur, team: hidden, count: 2}
+
+conditions:
+  - condition: baseline
+    label: Unoptimized prompt
+  - condition: H
+    label: Human-present play
+    human_seats: 1                    # [default] runner/full.yaml human_replay.n_seats
+    optimization: {feedback_source: human_play, n_iterations: 10, games_per_iteration: 780}          # [design]
+  - condition: S
+    label: AI-only self-play
+    optimization: {feedback_source: self_play, n_iterations: 10, games_per_iteration: 780}           # [design]
+  - condition: E
+    label: Explorer-guided self-play
+    optimization: {feedback_source: explorer_self_play, n_iterations: 10, games_per_iteration: 780}  # [design]
+    # [schema] the runner probes 20 final-stage games per round (2 branches x 2 rollouts) in every
+    # condition; "1 replay point per game" is the smallest value this schema accepts, not the design
+    explorer: {strategy: rarest_legal_response, replay_points_per_game: 1, branches_per_replay_point: 2}
+
+evaluation:
+  n_games_per_condition: 2400         # [design] per condition in each test pool (3 runs x 800)
+  base_seed: 990001                   # [default] same as runner/full.yaml
+  paired_seeds: true
+
+llms:
+  player: player          # [design] GPT-6-Luna
+  opponent: opponent      # [default]
+  optimizer: optimizer    # [default]
+  explorer: explorer      # [default]
+
+initial_prompt_file: ../prompts/baseline.md   # [default] same text as runner/full.yaml initial_prompt

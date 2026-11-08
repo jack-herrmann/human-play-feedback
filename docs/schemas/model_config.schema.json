@@ -1,0 +1,79 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "$id": "humanplay/0.1.0/model_config.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One language-model configuration. Credentials never live here (see .env.example).",
+  "properties": {
+    "config_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Config Id",
+      "type": "string"
+    },
+    "extra_body": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Extra Body",
+      "type": "object"
+    },
+    "max_output_tokens": {
+      "exclusiveMinimum": 0,
+      "title": "Max Output Tokens",
+      "type": "integer"
+    },
+    "max_retries": {
+      "default": 3,
+      "minimum": 0,
+      "title": "Max Retries",
+      "type": "integer"
+    },
+    "provider": {
+      "const": "openrouter",
+      "default": "openrouter",
+      "title": "Provider",
+      "type": "string"
+    },
+    "request_timeout_s": {
+      "default": 120.0,
+      "exclusiveMinimum": 0,
+      "title": "Request Timeout S",
+      "type": "number"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "slug": {
+      "description": "OpenRouter model slug, e.g. 'vendor/model-name'",
+      "minLength": 1,
+      "title": "Slug",
+      "type": "string"
+    },
+    "temperature": {
+      "maximum": 2.0,
+      "minimum": 0.0,
+      "title": "Temperature",
+      "type": "number"
+    },
+    "top_p": {
+      "default": 1.0,
+      "exclusiveMinimum": 0.0,
+      "maximum": 1.0,
+      "title": "Top P",
+      "type": "number"
+    }
+  },
+  "required": [
+    "config_id",
+    "slug",
+    "temperature",
+    "max_output_tokens"
+  ],
+  "title": "LLMConfig",
+  "type": "object"
+}

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Fresh run outputs and the archive mirror are data, not source.
+# Only the README / .gitkeep placeholders are tracked.
+data/fresh/*
+data/archive/*
+data/derived/fresh/*
+data/derived/archived/*
+traces/fresh/*
+traces/archive/*
+!**/.gitkeep
+!**/README.md
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

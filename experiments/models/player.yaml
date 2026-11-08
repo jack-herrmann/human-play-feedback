@@ -1,0 +1,16 @@
+# Model config for the "player" role: the focal starting policy, GPT-6-Luna.
+#
+# slug    OpenRouter slug assumed for GPT-6-Luna (vendor/model form). Confirm it against the
+#         OpenRouter model list before a fresh run; if the catalogue name differs, change it here
+#         and in experiments/runner/full.yaml (models.player), or pass it on the command line:
+#           python -m humanplay run fresh --config experiments/runner/full.yaml --model vendor/slug
+#         (--model replaces the slug of player, opponent and optimizer for that run; the held-out
+#         opponent is set separately with --heldout-model).
+# temperature / top_p / max_output_tokens are repository defaults; the design does not specify them.
+schema_version: "0.1.0"
+config_id: player
+provider: openrouter
+slug: openai/gpt-6-luna
+temperature: 0.0
+top_p: 1.0
+max_output_tokens: 1024

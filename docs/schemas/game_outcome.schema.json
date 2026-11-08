@@ -1,0 +1,489 @@
+{
+  "$defs": {
+    "ArchiveRef": {
+      "additionalProperties": false,
+      "description": "Pointer into the external research archive (never an absolute path).",
+      "properties": {
+        "archive_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Archive Id",
+          "type": "string"
+        },
+        "relative_path": {
+          "minLength": 1,
+          "title": "Relative Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "archive_id",
+        "relative_path"
+      ],
+      "title": "ArchiveRef",
+      "type": "object"
+    },
+    "Condition": {
+      "description": "Experimental conditions.\n\nH         human-present play feeds the prompt optimizer\nS         AI-only self-play feeds the prompt optimizer\nE         explorer-guided self-play feeds the prompt optimizer\nbaseline  the unoptimized starting prompt (no optimization loop)",
+      "enum": [
+        "H",
+        "S",
+        "E",
+        "baseline"
+      ],
+      "title": "Condition",
+      "type": "string"
+    },
+    "DataOrigin": {
+      "description": "Where a record came from. The two values never share a storage zone.",
+      "enum": [
+        "fresh",
+        "archived"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "description": "Origin tag carried by every data record.\n\nfresh    -> produced by a runner in this repository: run_id and manifest_sha256 required\narchived -> imported from the external archive: archive_ref required",
+      "properties": {
+        "archive_ref": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArchiveRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "manifest_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manifest Sha256"
+        },
+        "origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        }
+      },
+      "required": [
+        "origin"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "Phase": {
+      "enum": [
+        "optimization",
+        "evaluation"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "SeatOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "controller": {
+          "enum": [
+            "human",
+            "llm"
+          ],
+          "title": "Controller",
+          "type": "string"
+        },
+        "human_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "live_human",
+                "archived_replay"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For human seats: live people or an archived replay",
+          "title": "Human Source"
+        },
+        "is_explorer": {
+          "default": false,
+          "title": "Is Explorer",
+          "type": "boolean"
+        },
+        "is_focal": {
+          "title": "Is Focal",
+          "type": "boolean"
+        },
+        "llm_config_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Config Id"
+        },
+        "prompt_version_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version Id"
+        },
+        "role": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "seat": {
+          "minimum": 0,
+          "title": "Seat",
+          "type": "integer"
+        },
+        "survived": {
+          "title": "Survived",
+          "type": "boolean"
+        },
+        "team": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Team",
+          "type": "string"
+        },
+        "won": {
+          "title": "Won",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "seat",
+        "role",
+        "team",
+        "controller",
+        "is_focal",
+        "survived",
+        "won"
+      ],
+      "title": "SeatOutcome",
+      "type": "object"
+    }
+  },
+  "$id": "humanplay/0.1.0/game_outcome.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "end_reason": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "End Reason"
+    },
+    "evaluation_slot_key": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Evaluation slot (test pool, seed, focal seat, focal role, matching block); shared by every arm on that slot. Used for cross-arm resampling; match_id pairs the baseline",
+      "title": "Evaluation Slot Key"
+    },
+    "experiment_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "explorer_seat": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Explorer Seat"
+    },
+    "focal_role": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Focal Role"
+    },
+    "focal_seat": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The one seat playing the prompt under test (set by the fresh runner)",
+      "title": "Focal Seat"
+    },
+    "focal_won": {
+      "title": "Focal Won",
+      "type": "boolean"
+    },
+    "game_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Game Id",
+      "type": "string"
+    },
+    "human_adapter": {
+      "anyOf": [
+        {
+          "enum": [
+            "live_human",
+            "archived_replay"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Human Adapter"
+    },
+    "iteration": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Iteration"
+    },
+    "lineage": {
+      "$ref": "#/$defs/Lineage"
+    },
+    "match_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Shared by a trained-prompt game and its matched baseline game",
+      "title": "Match Id"
+    },
+    "metrics": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Metrics",
+      "type": "object"
+    },
+    "n_rounds": {
+      "minimum": 1,
+      "title": "N Rounds",
+      "type": "integer"
+    },
+    "opponent_family": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Model family of the nonfocal model seats",
+      "title": "Opponent Family"
+    },
+    "period": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Evaluation time block",
+      "title": "Period"
+    },
+    "phase": {
+      "$ref": "#/$defs/Phase"
+    },
+    "schema_version": {
+      "const": "0.1.0",
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "1 = focal win, 0 otherwise",
+      "title": "Score"
+    },
+    "seats": {
+      "items": {
+        "$ref": "#/$defs/SeatOutcome"
+      },
+      "minItems": 3,
+      "title": "Seats",
+      "type": "array"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "status": {
+      "default": "resolved",
+      "enum": [
+        "resolved",
+        "unresolved"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "test_population": {
+      "anyOf": [
+        {
+          "enum": [
+            "human_present",
+            "unseen_ai"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Frozen-evaluation pool; never set for optimization games",
+      "title": "Test Population"
+    },
+    "trace_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "training_condition": {
+      "$ref": "#/$defs/Condition",
+      "description": "Arm whose optimization produced the prompt (H, S, E) or baseline"
+    },
+    "winning_team": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "null when unresolved",
+      "title": "Winning Team"
+    }
+  },
+  "required": [
+    "lineage",
+    "game_id",
+    "trace_id",
+    "experiment_id",
+    "training_condition",
+    "phase",
+    "seed",
+    "n_rounds",
+    "seats",
+    "focal_won"
+  ],
+  "title": "GameOutcome",
+  "type": "object"
+}
