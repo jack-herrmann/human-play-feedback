@@ -1,0 +1,150 @@
+{
+  "figure_files": [
+    "fig-win-rates.figure.json",
+    "fig-win-rate-contrasts.figure.json",
+    "fig-explorer-recovery.figure.json",
+    "fig-route-diversity.figure.json",
+    "fig-switching-repetition.figure.json",
+    "fig-coordination.figure.json",
+    "tab-behavior-contrasts.figure.json",
+    "fig-preference.figure.json",
+    "tab-experience.figure.json",
+    "tab-experience-contrasts.figure.json"
+  ],
+  "issues": [
+    {
+      "figure_id": "fig-win-rates",
+      "level": "warning",
+      "message": "series baseline: n missing"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "level": "warning",
+      "message": "series baseline: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "level": "warning",
+      "message": "series H: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "level": "warning",
+      "message": "series S: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "level": "warning",
+      "message": "series E: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "level": "warning",
+      "message": "series difference: n missing"
+    },
+    {
+      "figure_id": "fig-explorer-recovery",
+      "level": "warning",
+      "message": "series recovery: n missing"
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "level": "warning",
+      "message": "series route_diversity: n missing"
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "level": "warning",
+      "message": "series route_diversity: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "level": "warning",
+      "message": "series switching: n missing"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "level": "warning",
+      "message": "series switching: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "level": "warning",
+      "message": "series unsupported_repetition: n missing"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "level": "warning",
+      "message": "series unsupported_repetition: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "level": "warning",
+      "message": "series joint_plan_adoption: n missing"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "level": "warning",
+      "message": "series joint_plan_adoption: uncertainty interval missing"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "level": "warning",
+      "message": "series same_target_vote: n missing"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "level": "warning",
+      "message": "series same_target_vote: uncertainty interval missing"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "level": "warning",
+      "message": "series h_minus_s: no point for categories ['ejection_contrast']"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "level": "warning",
+      "message": "series h_minus_s: n missing"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "level": "warning",
+      "message": "series ejection_contrast: no point for categories ['joint_plan_adoption', 'same_target_vote']"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "level": "warning",
+      "message": "series ejection_contrast: n missing"
+    },
+    {
+      "figure_id": "fig-preference",
+      "level": "warning",
+      "message": "series preference_share: uncertainty interval missing"
+    },
+    {
+      "figure_id": "tab-experience",
+      "level": "warning",
+      "message": "series enjoyment: n missing"
+    },
+    {
+      "figure_id": "tab-experience",
+      "level": "warning",
+      "message": "series quit: n missing"
+    },
+    {
+      "figure_id": "tab-experience",
+      "level": "warning",
+      "message": "series return: n missing"
+    },
+    {
+      "figure_id": "tab-experience-contrasts",
+      "level": "warning",
+      "message": "series h_minus_s: n missing"
+    }
+  ],
+  "n_figures": 10,
+  "ok": true,
+  "source_ref": "hse-manuscript.json",
+  "spec_id": "hse-manuscript"
+}

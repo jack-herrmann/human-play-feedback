@@ -1,0 +1,115 @@
+# Data-release manifest: archived examples that may be released, and the human-data policy.
+#
+# These entries are archived examples. They are NOT H / S / E / baseline lineages and are
+# not paper results. source_collection and source_condition keep the label of the place the
+# records came from and must never be changed to a paper condition.
+#
+# Paths are the exact locations on the external SSD "Project Archive". The SSD was not
+# mounted when this file was written (2026-12-06), so nothing here was re-read from disk:
+# provenance_basis is attested_in_task_brief, every sha256 is null and no record has been
+# imported. Run `humanplay release plan --manifest release/data_release_manifest.yaml`
+# with the SSD mounted to probe the paths.
+schema_version: "0.1.0"
+manifest_id: archived-examples-2026-12-06
+archive_id: project-archive-migration-2026-12-04
+archive_root: "/Volumes/Project Archive/Migration-2026-12-04/Home"
+
+entries:
+  - entry_id: explorer-acceptance-completed-games
+    source_collection: explorer_acceptance
+    source_condition: ai_only_explorer_acceptance
+    phase: archived_example
+    pool: AI_only
+    paper_condition: null
+    is_paper_result: false
+    record_kind: transcript_collection
+    expected_count: 276          # completed transcripts, summed over the three directories
+    source_paths:
+      - role: games_dir
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept/games"
+        path_basis: exact
+      - role: games_dir
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept2/games"
+        path_basis: exact
+      - role: games_dir
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept3/games"
+        path_basis: exact
+    provenance_basis: attested_in_task_brief
+    eligibility: eligible_pending_checks
+    eligibility_basis: >-
+      AI-only games (no human seat). Becomes eligible once the probe confirms 276 transcripts
+      and the privacy checker passes on the converted records.
+    release_form: compressed_summary
+    release_status: import_pending
+    description: >-
+      276 completed AI-only explorer acceptance transcripts across build/accept, build/accept2
+      and build/accept3. Released as one compressed summary per game, not as full traces.
+      Per-directory counts are not recorded because they were not provided.
+
+  - entry_id: explorer-acceptance-luna-CC-s401
+    source_collection: explorer_acceptance
+    source_condition: ai_only_explorer_acceptance
+    source_run_label: luna-CC-s401
+    phase: archived_example
+    pool: AI_only
+    paper_condition: null
+    is_paper_result: false
+    record_kind: transcript
+    expected_count: 1
+    source_paths:
+      - role: transcript
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept/games/luna-CC-s401/live-mind-401-mvz9r05v.jsonl.gz"
+        path_basis: exact
+      - role: summary
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept/games/luna-CC-s401/live-mind-401-mvz9r05v.summary.json"
+        path_basis: companion_pattern
+      - role: measure
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/.aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept/games/luna-CC-s401/measure.json"
+        path_basis: companion_pattern
+    provenance_basis: attested_in_task_brief
+    eligibility: eligible_pending_checks
+    eligibility_basis: >-
+      Complete AI-only transcript with matching summary and measure files. Becomes eligible once
+      the three files are found on disk and the privacy checker passes on the converted trace.
+    release_form: full_trace
+    release_status: import_pending
+    description: >-
+      One complete AI-only explorer acceptance game, selected for full-trace release. It is one
+      of the 276 games in explorer-acceptance-completed-games. The run label luna-CC-s401 is
+      copied from the directory name and is not interpreted here.
+
+  - entry_id: live-runner-smoke-n2-terra-smoke8k-opp-s5299
+    source_collection: live_runner_smoke
+    source_condition: ai_only_live_runner_smoke
+    source_run_label: n2-terra-smoke8k-opp-s5299
+    phase: archived_example
+    pool: AI_only
+    paper_condition: null
+    is_paper_result: false
+    record_kind: game_record
+    expected_count: 1
+    source_paths:
+      - role: run_dir
+        path: "/Volumes/Project Archive/Migration-2026-12-04/Home/amonggpt-experiments/si-lab/runs/N2-smoke/n2-terra-smoke8k-opp-s5299"
+        path_basis: exact
+    provenance_basis: attested_in_task_brief
+    eligibility: eligible_pending_checks
+    eligibility_basis: >-
+      Complete AI-only smoke game from the live runner. Becomes eligible once the run directory
+      is found on disk, its files are listed, and the privacy checker passes on the converted trace.
+    release_form: full_trace
+    release_status: import_pending
+    description: >-
+      One complete smoke-game record from the live runner (N2-smoke). The files inside the run
+      directory are not listed because the directory could not be read while the SSD was unmounted.
+
+human_release:
+  redacted_human_transcripts_found: false
+  transcript_release: forbidden
+  release_form: aggregate_only
+  record_schema: human_aggregate
+  min_cell_size: 5
+  basis: >-
+    No ready-made redacted human transcripts were found in the archive locations reviewed for
+    this manifest, and this repository does not produce redactions. Human-present data is
+    released only as human_aggregate records that pass the privacy checker.

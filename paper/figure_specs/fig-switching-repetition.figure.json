@@ -1,0 +1,88 @@
+{
+  "caption": "Switching and unsupported repetition in each condition. Endorsement was reported as approximately 71-72 in all three conditions.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-switching-repetition",
+  "kind": "grouped_bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "Endorsement (value endorsement.all) is a reported range, approximately 71-72 for H, E and S, with no per-condition point value; it is listed in the values file and not drawn as a point."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Switching (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 43.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "E",
+          "y": 38.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 27.0
+        }
+      ],
+      "series_id": "switching"
+    },
+    {
+      "condition": null,
+      "label": "Unsupported repetition (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 33.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "E",
+          "y": 40.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 49.0
+        }
+      ],
+      "series_id": "unsupported_repetition"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Switching and unsupported repetition by condition",
+  "x": {
+    "categories": [
+      "H",
+      "E",
+      "S"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Share (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "schema": "humanplay.paper_manifest.v1",
+  "spec_id": "hse-manuscript",
+  "value_status": "manuscript_reported",
+  "statement": "Every value is manuscript_reported: copied from the manuscript as supplied, not computed from the example archive or from any run of this repository.",
+  "design": "experiments/paper_spec/design.json",
+  "source_values": "experiments/paper_spec/manuscript_values.json",
+  "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+  "values_listing": "paper/figure_specs/hse-manuscript.values.json",
+  "validation_report": "paper/figure_specs/hse-manuscript.report.json",
+  "scripts": {
+    "build": "experiments/paper_spec/build_figure_specs.py",
+    "validator": "src/humanplay/offline/paper_spec.py"
+  },
+  "commands": [
+    "python experiments/paper_spec/build_figure_specs.py",
+    "humanplay offline paper-spec --spec experiments/paper_spec/hse-manuscript.json"
+  ],
+  "items": [
+    {
+      "id": "fig-win-rates",
+      "type": "figure",
+      "kind": "grouped_bar",
+      "title": "Frozen-evaluation win rate by test pool",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-win-rates.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "win_rate.human_present.baseline",
+        "win_rate.unseen_ai.baseline",
+        "win_rate.human_present.H",
+        "win_rate.unseen_ai.H",
+        "win_rate.human_present.S",
+        "win_rate.unseen_ai.S",
+        "win_rate.human_present.E",
+        "win_rate.unseen_ai.E"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-win-rate-contrasts",
+      "type": "figure",
+      "kind": "bar",
+      "title": "Win-rate contrasts between conditions",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-win-rate-contrasts.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "win_rate_diff.human_present.H-S",
+        "win_rate_diff.unseen_ai.H-S",
+        "win_rate_interaction.H-S",
+        "win_rate_diff.human_present.E-S",
+        "win_rate_diff.unseen_ai.E-S",
+        "win_rate_diff.human_present.H-E"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-explorer-recovery",
+      "type": "figure",
+      "kind": "bar",
+      "title": "Share of the H-S gap recovered by E",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-explorer-recovery.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "recovery.E"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-route-diversity",
+      "type": "figure",
+      "kind": "bar",
+      "title": "Route diversity by condition",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-route-diversity.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "route_diversity.H",
+        "route_diversity.E",
+        "route_diversity.S"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-switching-repetition",
+      "type": "figure",
+      "kind": "grouped_bar",
+      "title": "Switching and unsupported repetition by condition",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-switching-repetition.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "switching.H",
+        "switching.E",
+        "switching.S",
+        "unsupported_repetition.H",
+        "unsupported_repetition.E",
+        "unsupported_repetition.S",
+        "endorsement.all"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-coordination",
+      "type": "figure",
+      "kind": "grouped_bar",
+      "title": "Coordination behaviour, H vs S",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-coordination.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "joint_plan_adoption.H",
+        "joint_plan_adoption.S",
+        "same_target_vote.H",
+        "same_target_vote.S"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "tab-behavior-contrasts",
+      "type": "table",
+      "kind": "table",
+      "title": "Behavioural contrasts",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/tab-behavior-contrasts.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "joint_plan_adoption.H-S",
+        "same_target_vote.H-S",
+        "ejection_contrast"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "fig-preference",
+      "type": "figure",
+      "kind": "bar",
+      "title": "Preference share",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/fig-preference.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "preference.H",
+        "preference.E"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "tab-experience",
+      "type": "table",
+      "kind": "table",
+      "title": "Player experience, H vs S",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/tab-experience.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "enjoyment.H",
+        "enjoyment.S",
+        "quit.H",
+        "quit.S",
+        "return.H",
+        "return.S"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    },
+    {
+      "id": "tab-experience-contrasts",
+      "type": "table",
+      "kind": "table",
+      "title": "Player-experience contrasts, H - S",
+      "value_status": "manuscript_reported",
+      "evidence_scope": "paper_result_spec",
+      "figure_spec": "paper/figure_specs/tab-experience-contrasts.figure.json",
+      "source_values": "experiments/paper_spec/manuscript_values.json",
+      "value_ids": [
+        "enjoyment.H-S",
+        "quit.H-S",
+        "return.H-S"
+      ],
+      "paper_spec": "experiments/paper_spec/hse-manuscript.json",
+      "script": "experiments/paper_spec/build_figure_specs.py"
+    }
+  ]
+}

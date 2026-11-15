@@ -1,0 +1,59 @@
+{
+  "caption": "H-S differences in enjoyment, quit rate and return rate with reported intervals.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "tab-experience-contrasts",
+  "kind": "table",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "H - S difference",
+      "points": [
+        {
+          "ci_high": 0.14,
+          "ci_low": -0.08,
+          "n": null,
+          "x": "enjoyment",
+          "y": 0.03
+        },
+        {
+          "ci_high": -0.2,
+          "ci_low": -4.8,
+          "n": null,
+          "x": "quit",
+          "y": -2.5
+        },
+        {
+          "ci_high": 3.8,
+          "ci_low": -2.4,
+          "n": null,
+          "x": "return",
+          "y": 0.7
+        }
+      ],
+      "series_id": "h_minus_s"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Player-experience contrasts, H - S",
+  "x": {
+    "categories": [
+      "enjoyment",
+      "quit",
+      "return"
+    ],
+    "kind": "categorical",
+    "label": "Metric"
+  },
+  "y": {
+    "label": "H - S difference (score for enjoyment; percentage points for quit and return)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

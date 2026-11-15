@@ -1,0 +1,437 @@
+{
+  "schema": "humanplay.figure_values.v1",
+  "spec_id": "hse-manuscript",
+  "value_status": "manuscript_reported",
+  "source": "experiments/paper_spec/manuscript_values.json",
+  "values": [
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "baseline",
+      "x": "human_present",
+      "y": 44.8,
+      "unit": "percent",
+      "value_id": "win_rate.human_present.baseline",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "baseline",
+      "x": "unseen_ai",
+      "y": 45.0,
+      "unit": "percent",
+      "value_id": "win_rate.unseen_ai.baseline",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "H",
+      "x": "human_present",
+      "y": 54.0,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.human_present.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "H",
+      "x": "unseen_ai",
+      "y": 50.8,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.unseen_ai.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "S",
+      "x": "human_present",
+      "y": 48.6,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.human_present.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "S",
+      "x": "unseen_ai",
+      "y": 52.4,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.unseen_ai.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "E",
+      "x": "human_present",
+      "y": 51.3,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.human_present.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rates",
+      "series_id": "E",
+      "x": "unseen_ai",
+      "y": 51.9,
+      "n": 2400,
+      "unit": "percent",
+      "value_id": "win_rate.unseen_ai.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "H-S human_present",
+      "y": 5.4,
+      "ci_low": 3.0,
+      "ci_high": 7.8,
+      "unit": "percentage_points",
+      "value_id": "win_rate_diff.human_present.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "H-S unseen_ai",
+      "y": -1.6,
+      "ci_low": -3.8,
+      "ci_high": 0.6,
+      "unit": "percentage_points",
+      "value_id": "win_rate_diff.unseen_ai.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "H-S interaction",
+      "y": 7.0,
+      "ci_low": 3.7,
+      "ci_high": 10.3,
+      "unit": "percentage_points",
+      "value_id": "win_rate_interaction.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "E-S human_present",
+      "y": 2.7,
+      "ci_low": 0.8,
+      "ci_high": 4.6,
+      "unit": "percentage_points",
+      "value_id": "win_rate_diff.human_present.E-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "E-S unseen_ai",
+      "y": -0.5,
+      "ci_low": -2.7,
+      "ci_high": 1.7,
+      "unit": "percentage_points",
+      "value_id": "win_rate_diff.unseen_ai.E-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "series_id": "difference",
+      "x": "H-E human_present",
+      "y": 2.7,
+      "ci_low": 0.4,
+      "ci_high": 5.0,
+      "unit": "percentage_points",
+      "value_id": "win_rate_diff.human_present.H-E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-explorer-recovery",
+      "series_id": "recovery",
+      "x": "E",
+      "y": 50.0,
+      "ci_low": 31,
+      "ci_high": 72,
+      "unit": "percent",
+      "value_id": "recovery.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "series_id": "route_diversity",
+      "x": "H",
+      "y": 2.07,
+      "unit": "effective_number",
+      "value_id": "route_diversity.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "series_id": "route_diversity",
+      "x": "E",
+      "y": 1.83,
+      "unit": "effective_number",
+      "value_id": "route_diversity.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "series_id": "route_diversity",
+      "x": "S",
+      "y": 1.48,
+      "unit": "effective_number",
+      "value_id": "route_diversity.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "switching",
+      "x": "H",
+      "y": 43,
+      "unit": "percent",
+      "value_id": "switching.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "switching",
+      "x": "E",
+      "y": 38,
+      "unit": "percent",
+      "value_id": "switching.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "switching",
+      "x": "S",
+      "y": 27,
+      "unit": "percent",
+      "value_id": "switching.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "unsupported_repetition",
+      "x": "H",
+      "y": 33,
+      "unit": "percent",
+      "value_id": "unsupported_repetition.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "unsupported_repetition",
+      "x": "E",
+      "y": 40,
+      "unit": "percent",
+      "value_id": "unsupported_repetition.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": "unsupported_repetition",
+      "x": "S",
+      "y": 49,
+      "unit": "percent",
+      "value_id": "unsupported_repetition.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "series_id": "joint_plan_adoption",
+      "x": "H",
+      "y": 34,
+      "unit": "percent",
+      "value_id": "joint_plan_adoption.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "series_id": "joint_plan_adoption",
+      "x": "S",
+      "y": 24,
+      "unit": "percent",
+      "value_id": "joint_plan_adoption.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "series_id": "same_target_vote",
+      "x": "H",
+      "y": 36,
+      "unit": "percent",
+      "value_id": "same_target_vote.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-coordination",
+      "series_id": "same_target_vote",
+      "x": "S",
+      "y": 31,
+      "unit": "percent",
+      "value_id": "same_target_vote.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "series_id": "h_minus_s",
+      "x": "joint_plan_adoption",
+      "y": 10,
+      "ci_low": 3,
+      "ci_high": 17,
+      "unit": "percentage_points",
+      "value_id": "joint_plan_adoption.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "series_id": "h_minus_s",
+      "x": "same_target_vote",
+      "y": 5,
+      "ci_low": -1,
+      "ci_high": 11,
+      "unit": "percentage_points",
+      "value_id": "same_target_vote.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "series_id": "ejection_contrast",
+      "x": "ejection_contrast",
+      "y": -1.2,
+      "ci_low": -4.5,
+      "ci_high": 2.1,
+      "unit": "percentage_points",
+      "value_id": "ejection_contrast",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-preference",
+      "series_id": "preference_share",
+      "x": "H",
+      "y": 52.9,
+      "ci_low": 48.0,
+      "ci_high": 57.8,
+      "n": 412,
+      "unit": "percent",
+      "value_id": "preference.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-preference",
+      "series_id": "preference_share",
+      "x": "E",
+      "y": 51.1,
+      "n": 188,
+      "unit": "percent",
+      "value_id": "preference.E",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "enjoyment",
+      "x": "H",
+      "y": 3.42,
+      "unit": "score",
+      "value_id": "enjoyment.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "enjoyment",
+      "x": "S",
+      "y": 3.39,
+      "unit": "score",
+      "value_id": "enjoyment.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "quit",
+      "x": "H",
+      "y": 27.1,
+      "unit": "percent",
+      "value_id": "quit.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "quit",
+      "x": "S",
+      "y": 29.6,
+      "unit": "percent",
+      "value_id": "quit.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "return",
+      "x": "H",
+      "y": 18.9,
+      "unit": "percent",
+      "value_id": "return.H",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience",
+      "series_id": "return",
+      "x": "S",
+      "y": 18.2,
+      "unit": "percent",
+      "value_id": "return.S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience-contrasts",
+      "series_id": "h_minus_s",
+      "x": "enjoyment",
+      "y": 0.03,
+      "ci_low": -0.08,
+      "ci_high": 0.14,
+      "unit": "score",
+      "value_id": "enjoyment.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience-contrasts",
+      "series_id": "h_minus_s",
+      "x": "quit",
+      "y": -2.5,
+      "ci_low": -4.8,
+      "ci_high": -0.2,
+      "unit": "percentage_points",
+      "value_id": "quit.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "tab-experience-contrasts",
+      "series_id": "h_minus_s",
+      "x": "return",
+      "y": 0.7,
+      "ci_low": -2.4,
+      "ci_high": 3.8,
+      "unit": "percentage_points",
+      "value_id": "return.H-S",
+      "status": "manuscript_reported"
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "series_id": null,
+      "x": "H, E, S",
+      "y": null,
+      "value_range": [
+        71,
+        72
+      ],
+      "approximate": true,
+      "unit": "percent",
+      "value_id": "endorsement.all",
+      "status": "manuscript_reported",
+      "plotted": false
+    }
+  ]
+}

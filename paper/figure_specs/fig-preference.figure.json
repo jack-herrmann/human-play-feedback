@@ -1,0 +1,52 @@
+{
+  "caption": "Share of decided preferences: H 218 of 412 (exact interval), E 96 of 188.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-preference",
+  "kind": "bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "H: 61 of 473 comparisons were skipped, leaving 412 decided. The H interval is the reported exact binomial interval. No interval was supplied for E."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Preference share (%)",
+      "points": [
+        {
+          "ci_high": 57.8,
+          "ci_low": 48.0,
+          "n": 412,
+          "x": "H",
+          "y": 52.9
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 188,
+          "x": "E",
+          "y": 51.1
+        }
+      ],
+      "series_id": "preference_share"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Preference share",
+  "x": {
+    "categories": [
+      "H",
+      "E"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Preference share (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

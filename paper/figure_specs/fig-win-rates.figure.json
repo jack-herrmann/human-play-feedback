@@ -1,0 +1,115 @@
+{
+  "caption": "Win rate of the final prompts of H, S and E and of the unoptimized baseline on the human-present and unseen-AI test pools.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-win-rates",
+  "kind": "grouped_bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "Design: 2400 frozen evaluation games per condition per test pool (800 per run, 3 runs); role weights 58.8% hidden, 41.2% majority. No n and no intervals were supplied for these levels beyond the design count; intervals are reported on the contrasts (fig-win-rate-contrasts)."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": "baseline",
+      "label": "Unoptimized prompt",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "human_present",
+          "y": 44.8
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "unseen_ai",
+          "y": 45.0
+        }
+      ],
+      "series_id": "baseline"
+    },
+    {
+      "condition": "H",
+      "label": "Human-present play",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "human_present",
+          "y": 54.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "unseen_ai",
+          "y": 50.8
+        }
+      ],
+      "series_id": "H"
+    },
+    {
+      "condition": "S",
+      "label": "AI-only self-play",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "human_present",
+          "y": 48.6
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "unseen_ai",
+          "y": 52.4
+        }
+      ],
+      "series_id": "S"
+    },
+    {
+      "condition": "E",
+      "label": "Explorer-guided self-play",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "human_present",
+          "y": 51.3
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": 2400,
+          "x": "unseen_ai",
+          "y": 51.9
+        }
+      ],
+      "series_id": "E"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Frozen-evaluation win rate by test pool",
+  "x": {
+    "categories": [
+      "human_present",
+      "unseen_ai"
+    ],
+    "kind": "categorical",
+    "label": "Test pool"
+  },
+  "y": {
+    "label": "Win rate (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

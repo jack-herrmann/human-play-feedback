@@ -1,0 +1,59 @@
+{
+  "caption": "Route diversity of the focal policy in each condition.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-route-diversity",
+  "kind": "bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Route diversity",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 2.07
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "E",
+          "y": 1.83
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 1.48
+        }
+      ],
+      "series_id": "route_diversity"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Route diversity by condition",
+  "x": {
+    "categories": [
+      "H",
+      "E",
+      "S"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Route diversity (effective number of routes)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

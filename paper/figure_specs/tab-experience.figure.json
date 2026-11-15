@@ -1,0 +1,93 @@
+{
+  "caption": "Enjoyment, quit rate and return rate in H and S.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "tab-experience",
+  "kind": "table",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Enjoyment (score)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 3.42
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 3.39
+        }
+      ],
+      "series_id": "enjoyment"
+    },
+    {
+      "condition": null,
+      "label": "Quit rate (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 27.1
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 29.6
+        }
+      ],
+      "series_id": "quit"
+    },
+    {
+      "condition": null,
+      "label": "Return rate (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 18.9
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 18.2
+        }
+      ],
+      "series_id": "return"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Player experience, H vs S",
+  "x": {
+    "categories": [
+      "H",
+      "S"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Enjoyment (score); quit and return (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

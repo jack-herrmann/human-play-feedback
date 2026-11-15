@@ -1,0 +1,67 @@
+{
+  "caption": "H-S differences in joint-plan adoption and same-target voting, and the ejection contrast, with reported intervals.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "tab-behavior-contrasts",
+  "kind": "table",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "The ejection contrast was supplied as one estimate with its interval and without per-condition levels."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "H - S difference",
+      "points": [
+        {
+          "ci_high": 17.0,
+          "ci_low": 3.0,
+          "n": null,
+          "x": "joint_plan_adoption",
+          "y": 10.0
+        },
+        {
+          "ci_high": 11.0,
+          "ci_low": -1.0,
+          "n": null,
+          "x": "same_target_vote",
+          "y": 5.0
+        }
+      ],
+      "series_id": "h_minus_s"
+    },
+    {
+      "condition": null,
+      "label": "Ejection contrast (as reported)",
+      "points": [
+        {
+          "ci_high": 2.1,
+          "ci_low": -4.5,
+          "n": null,
+          "x": "ejection_contrast",
+          "y": -1.2
+        }
+      ],
+      "series_id": "ejection_contrast"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Behavioural contrasts",
+  "x": {
+    "categories": [
+      "joint_plan_adoption",
+      "same_target_vote",
+      "ejection_contrast"
+    ],
+    "kind": "categorical",
+    "label": "Metric"
+  },
+  "y": {
+    "label": "Contrast (percentage points)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

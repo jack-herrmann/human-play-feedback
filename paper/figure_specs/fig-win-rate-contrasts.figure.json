@@ -1,0 +1,84 @@
+{
+  "caption": "Differences in win rate with their reported intervals. The interaction is the human-present H-S difference minus the unseen-AI H-S difference.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-win-rate-contrasts",
+  "kind": "bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "Bootstrap settings in the design: seed 20261203, 10000 replicates."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Difference (percentage points)",
+      "points": [
+        {
+          "ci_high": 7.8,
+          "ci_low": 3.0,
+          "n": null,
+          "x": "H-S human_present",
+          "y": 5.4
+        },
+        {
+          "ci_high": 0.6,
+          "ci_low": -3.8,
+          "n": null,
+          "x": "H-S unseen_ai",
+          "y": -1.6
+        },
+        {
+          "ci_high": 10.3,
+          "ci_low": 3.7,
+          "n": null,
+          "x": "H-S interaction",
+          "y": 7.0
+        },
+        {
+          "ci_high": 4.6,
+          "ci_low": 0.8,
+          "n": null,
+          "x": "E-S human_present",
+          "y": 2.7
+        },
+        {
+          "ci_high": 1.7,
+          "ci_low": -2.7,
+          "n": null,
+          "x": "E-S unseen_ai",
+          "y": -0.5
+        },
+        {
+          "ci_high": 5.0,
+          "ci_low": 0.4,
+          "n": null,
+          "x": "H-E human_present",
+          "y": 2.7
+        }
+      ],
+      "series_id": "difference"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Win-rate contrasts between conditions",
+  "x": {
+    "categories": [
+      "H-S human_present",
+      "H-S unseen_ai",
+      "H-S interaction",
+      "E-S human_present",
+      "E-S unseen_ai",
+      "H-E human_present"
+    ],
+    "kind": "categorical",
+    "label": "Contrast"
+  },
+  "y": {
+    "label": "Difference in win rate (percentage points)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

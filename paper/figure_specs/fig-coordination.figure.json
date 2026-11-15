@@ -1,0 +1,72 @@
+{
+  "caption": "Joint-plan adoption and same-target voting in H and S.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-coordination",
+  "kind": "grouped_bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Joint-plan adoption (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 34.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 24.0
+        }
+      ],
+      "series_id": "joint_plan_adoption"
+    },
+    {
+      "condition": null,
+      "label": "Same-target vote (%)",
+      "points": [
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "H",
+          "y": 36.0
+        },
+        {
+          "ci_high": null,
+          "ci_low": null,
+          "n": null,
+          "x": "S",
+          "y": 31.0
+        }
+      ],
+      "series_id": "same_target_vote"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Coordination behaviour, H vs S",
+  "x": {
+    "categories": [
+      "H",
+      "S"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Share (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

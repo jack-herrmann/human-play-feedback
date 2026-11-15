@@ -1,0 +1,44 @@
+{
+  "caption": "Share of the human-present H-S win-rate gap recovered by explorer-guided self-play.",
+  "evidence_scope": "paper_result_spec",
+  "figure_id": "fig-explorer-recovery",
+  "kind": "bar",
+  "notes": [
+    "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+    "Agrees with the reported contrasts: 2.7 / 5.4 = 50.0%."
+  ],
+  "schema_version": "0.1.0",
+  "series": [
+    {
+      "condition": null,
+      "label": "Recovery (%)",
+      "points": [
+        {
+          "ci_high": 72.0,
+          "ci_low": 31.0,
+          "n": null,
+          "x": "E",
+          "y": 50.0
+        }
+      ],
+      "series_id": "recovery"
+    }
+  ],
+  "source_refs": [
+    "hse-manuscript.json#hse-manuscript"
+  ],
+  "title": "Share of the H-S gap recovered by E",
+  "x": {
+    "categories": [
+      "E"
+    ],
+    "kind": "categorical",
+    "label": "Condition"
+  },
+  "y": {
+    "label": "Recovery (%)",
+    "lower": null,
+    "unit": "other",
+    "upper": null
+  }
+}

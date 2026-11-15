@@ -1,0 +1,572 @@
+{
+  "schema_version": "0.1.0",
+  "spec_id": "hse-manuscript",
+  "title": "H / S / E manuscript-reported results (all values manuscript_reported)",
+  "expected_conditions": [
+    "baseline",
+    "H",
+    "S",
+    "E"
+  ],
+  "figures": [
+    {
+      "figure_id": "fig-win-rates",
+      "title": "Frozen-evaluation win rate by test pool",
+      "kind": "grouped_bar",
+      "x": {
+        "label": "Test pool",
+        "kind": "categorical",
+        "categories": [
+          "human_present",
+          "unseen_ai"
+        ]
+      },
+      "y": {
+        "label": "Win rate (%)",
+        "unit": "other"
+      },
+      "caption": "Win rate of the final prompts of H, S and E and of the unoptimized baseline on the human-present and unseen-AI test pools.",
+      "series": [
+        {
+          "series_id": "baseline",
+          "label": "Unoptimized prompt",
+          "points": [
+            {
+              "x": "human_present",
+              "y": 44.8
+            },
+            {
+              "x": "unseen_ai",
+              "y": 45.0
+            }
+          ],
+          "condition": "baseline"
+        },
+        {
+          "series_id": "H",
+          "label": "Human-present play",
+          "points": [
+            {
+              "x": "human_present",
+              "y": 54.0,
+              "n": 2400
+            },
+            {
+              "x": "unseen_ai",
+              "y": 50.8,
+              "n": 2400
+            }
+          ],
+          "condition": "H"
+        },
+        {
+          "series_id": "S",
+          "label": "AI-only self-play",
+          "points": [
+            {
+              "x": "human_present",
+              "y": 48.6,
+              "n": 2400
+            },
+            {
+              "x": "unseen_ai",
+              "y": 52.4,
+              "n": 2400
+            }
+          ],
+          "condition": "S"
+        },
+        {
+          "series_id": "E",
+          "label": "Explorer-guided self-play",
+          "points": [
+            {
+              "x": "human_present",
+              "y": 51.3,
+              "n": 2400
+            },
+            {
+              "x": "unseen_ai",
+              "y": 51.9,
+              "n": 2400
+            }
+          ],
+          "condition": "E"
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "Design: 2400 frozen evaluation games per condition per test pool (800 per run, 3 runs); role weights 58.8% hidden, 41.2% majority. No n and no intervals were supplied for these levels beyond the design count; intervals are reported on the contrasts (fig-win-rate-contrasts)."
+      ]
+    },
+    {
+      "figure_id": "fig-win-rate-contrasts",
+      "title": "Win-rate contrasts between conditions",
+      "kind": "bar",
+      "x": {
+        "label": "Contrast",
+        "kind": "categorical",
+        "categories": [
+          "H-S human_present",
+          "H-S unseen_ai",
+          "H-S interaction",
+          "E-S human_present",
+          "E-S unseen_ai",
+          "H-E human_present"
+        ]
+      },
+      "y": {
+        "label": "Difference in win rate (percentage points)",
+        "unit": "other"
+      },
+      "caption": "Differences in win rate with their reported intervals. The interaction is the human-present H-S difference minus the unseen-AI H-S difference.",
+      "series": [
+        {
+          "series_id": "difference",
+          "label": "Difference (percentage points)",
+          "points": [
+            {
+              "x": "H-S human_present",
+              "y": 5.4,
+              "ci_low": 3.0,
+              "ci_high": 7.8
+            },
+            {
+              "x": "H-S unseen_ai",
+              "y": -1.6,
+              "ci_low": -3.8,
+              "ci_high": 0.6
+            },
+            {
+              "x": "H-S interaction",
+              "y": 7.0,
+              "ci_low": 3.7,
+              "ci_high": 10.3
+            },
+            {
+              "x": "E-S human_present",
+              "y": 2.7,
+              "ci_low": 0.8,
+              "ci_high": 4.6
+            },
+            {
+              "x": "E-S unseen_ai",
+              "y": -0.5,
+              "ci_low": -2.7,
+              "ci_high": 1.7
+            },
+            {
+              "x": "H-E human_present",
+              "y": 2.7,
+              "ci_low": 0.4,
+              "ci_high": 5.0
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "Bootstrap settings in the design: seed 20261203, 10000 replicates."
+      ]
+    },
+    {
+      "figure_id": "fig-explorer-recovery",
+      "title": "Share of the H-S gap recovered by E",
+      "kind": "bar",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "E"
+        ]
+      },
+      "y": {
+        "label": "Recovery (%)",
+        "unit": "other"
+      },
+      "caption": "Share of the human-present H-S win-rate gap recovered by explorer-guided self-play.",
+      "series": [
+        {
+          "series_id": "recovery",
+          "label": "Recovery (%)",
+          "points": [
+            {
+              "x": "E",
+              "y": 50.0,
+              "ci_low": 31,
+              "ci_high": 72
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "Agrees with the reported contrasts: 2.7 / 5.4 = 50.0%."
+      ]
+    },
+    {
+      "figure_id": "fig-route-diversity",
+      "title": "Route diversity by condition",
+      "kind": "bar",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "H",
+          "E",
+          "S"
+        ]
+      },
+      "y": {
+        "label": "Route diversity (effective number of routes)",
+        "unit": "other"
+      },
+      "caption": "Route diversity of the focal policy in each condition.",
+      "series": [
+        {
+          "series_id": "route_diversity",
+          "label": "Route diversity",
+          "points": [
+            {
+              "x": "H",
+              "y": 2.07
+            },
+            {
+              "x": "E",
+              "y": 1.83
+            },
+            {
+              "x": "S",
+              "y": 1.48
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+      ]
+    },
+    {
+      "figure_id": "fig-switching-repetition",
+      "title": "Switching and unsupported repetition by condition",
+      "kind": "grouped_bar",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "H",
+          "E",
+          "S"
+        ]
+      },
+      "y": {
+        "label": "Share (%)",
+        "unit": "other"
+      },
+      "caption": "Switching and unsupported repetition in each condition. Endorsement was reported as approximately 71-72 in all three conditions.",
+      "series": [
+        {
+          "series_id": "switching",
+          "label": "Switching (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 43
+            },
+            {
+              "x": "E",
+              "y": 38
+            },
+            {
+              "x": "S",
+              "y": 27
+            }
+          ]
+        },
+        {
+          "series_id": "unsupported_repetition",
+          "label": "Unsupported repetition (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 33
+            },
+            {
+              "x": "E",
+              "y": 40
+            },
+            {
+              "x": "S",
+              "y": 49
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "Endorsement (value endorsement.all) is a reported range, approximately 71-72 for H, E and S, with no per-condition point value; it is listed in the values file and not drawn as a point."
+      ]
+    },
+    {
+      "figure_id": "fig-coordination",
+      "title": "Coordination behaviour, H vs S",
+      "kind": "grouped_bar",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "H",
+          "S"
+        ]
+      },
+      "y": {
+        "label": "Share (%)",
+        "unit": "other"
+      },
+      "caption": "Joint-plan adoption and same-target voting in H and S.",
+      "series": [
+        {
+          "series_id": "joint_plan_adoption",
+          "label": "Joint-plan adoption (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 34
+            },
+            {
+              "x": "S",
+              "y": 24
+            }
+          ]
+        },
+        {
+          "series_id": "same_target_vote",
+          "label": "Same-target vote (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 36
+            },
+            {
+              "x": "S",
+              "y": 31
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+      ]
+    },
+    {
+      "figure_id": "tab-behavior-contrasts",
+      "title": "Behavioural contrasts",
+      "kind": "table",
+      "x": {
+        "label": "Metric",
+        "kind": "categorical",
+        "categories": [
+          "joint_plan_adoption",
+          "same_target_vote",
+          "ejection_contrast"
+        ]
+      },
+      "y": {
+        "label": "Contrast (percentage points)",
+        "unit": "other"
+      },
+      "caption": "H-S differences in joint-plan adoption and same-target voting, and the ejection contrast, with reported intervals.",
+      "series": [
+        {
+          "series_id": "h_minus_s",
+          "label": "H - S difference",
+          "points": [
+            {
+              "x": "joint_plan_adoption",
+              "y": 10,
+              "ci_low": 3,
+              "ci_high": 17
+            },
+            {
+              "x": "same_target_vote",
+              "y": 5,
+              "ci_low": -1,
+              "ci_high": 11
+            }
+          ]
+        },
+        {
+          "series_id": "ejection_contrast",
+          "label": "Ejection contrast (as reported)",
+          "points": [
+            {
+              "x": "ejection_contrast",
+              "y": -1.2,
+              "ci_low": -4.5,
+              "ci_high": 2.1
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "The ejection contrast was supplied as one estimate with its interval and without per-condition levels."
+      ]
+    },
+    {
+      "figure_id": "fig-preference",
+      "title": "Preference share",
+      "kind": "bar",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "H",
+          "E"
+        ]
+      },
+      "y": {
+        "label": "Preference share (%)",
+        "unit": "other"
+      },
+      "caption": "Share of decided preferences: H 218 of 412 (exact interval), E 96 of 188.",
+      "series": [
+        {
+          "series_id": "preference_share",
+          "label": "Preference share (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 52.9,
+              "ci_low": 48.0,
+              "ci_high": 57.8,
+              "n": 412
+            },
+            {
+              "x": "E",
+              "y": 51.1,
+              "n": 188
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository.",
+        "H: 61 of 473 comparisons were skipped, leaving 412 decided. The H interval is the reported exact binomial interval. No interval was supplied for E."
+      ]
+    },
+    {
+      "figure_id": "tab-experience",
+      "title": "Player experience, H vs S",
+      "kind": "table",
+      "x": {
+        "label": "Condition",
+        "kind": "categorical",
+        "categories": [
+          "H",
+          "S"
+        ]
+      },
+      "y": {
+        "label": "Enjoyment (score); quit and return (%)",
+        "unit": "other"
+      },
+      "caption": "Enjoyment, quit rate and return rate in H and S.",
+      "series": [
+        {
+          "series_id": "enjoyment",
+          "label": "Enjoyment (score)",
+          "points": [
+            {
+              "x": "H",
+              "y": 3.42
+            },
+            {
+              "x": "S",
+              "y": 3.39
+            }
+          ]
+        },
+        {
+          "series_id": "quit",
+          "label": "Quit rate (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 27.1
+            },
+            {
+              "x": "S",
+              "y": 29.6
+            }
+          ]
+        },
+        {
+          "series_id": "return",
+          "label": "Return rate (%)",
+          "points": [
+            {
+              "x": "H",
+              "y": 18.9
+            },
+            {
+              "x": "S",
+              "y": 18.2
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+      ]
+    },
+    {
+      "figure_id": "tab-experience-contrasts",
+      "title": "Player-experience contrasts, H - S",
+      "kind": "table",
+      "x": {
+        "label": "Metric",
+        "kind": "categorical",
+        "categories": [
+          "enjoyment",
+          "quit",
+          "return"
+        ]
+      },
+      "y": {
+        "label": "H - S difference (score for enjoyment; percentage points for quit and return)",
+        "unit": "other"
+      },
+      "caption": "H-S differences in enjoyment, quit rate and return rate with reported intervals.",
+      "series": [
+        {
+          "series_id": "h_minus_s",
+          "label": "H - S difference",
+          "points": [
+            {
+              "x": "enjoyment",
+              "y": 0.03,
+              "ci_low": -0.08,
+              "ci_high": 0.14
+            },
+            {
+              "x": "quit",
+              "y": -2.5,
+              "ci_low": -4.8,
+              "ci_high": -0.2
+            },
+            {
+              "x": "return",
+              "y": 0.7,
+              "ci_low": -2.4,
+              "ci_high": 3.8
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "value_status: manuscript_reported. Every point and interval in this spec is copied from the manuscript as supplied. None is computed from the example archive or from a run of this repository."
+      ]
+    }
+  ]
+}

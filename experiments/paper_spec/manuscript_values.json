@@ -1,0 +1,508 @@
+{
+  "schema": "humanplay.manuscript_values.v1",
+  "values_id": "hse-manuscript",
+  "title": "H / S / E manuscript-reported results",
+  "status_vocabulary": {
+    "manuscript_reported": "Number copied from the manuscript text as supplied. It is not computed by this repository, from the example archive, or from any fresh run."
+  },
+  "design_ref": "design.json",
+  "unit_notes": [
+    "Behavioural metrics other than route diversity, and the quit and return rates, were supplied as bare numbers and are entered as percent; their differences are entered as percentage points.",
+    "n = 2400 on win-rate values is the design's frozen-evaluation game count per condition per test pool (design.json); no n was supplied for the baseline arm.",
+    "Interval level and method are not restated here except where the manuscript names them (the exact interval for the H preference share)."
+  ],
+  "values": [
+    {
+      "value_id": "win_rate.human_present.H",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "human_present",
+        "condition": "H"
+      },
+      "value": 54.0,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.human_present.S",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "human_present",
+        "condition": "S"
+      },
+      "value": 48.6,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.human_present.E",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "human_present",
+        "condition": "E"
+      },
+      "value": 51.3,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.human_present.baseline",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "human_present",
+        "condition": "baseline"
+      },
+      "value": 44.8,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.unseen_ai.H",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "unseen_ai",
+        "condition": "H"
+      },
+      "value": 50.8,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.unseen_ai.S",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "unseen_ai",
+        "condition": "S"
+      },
+      "value": 52.4,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.unseen_ai.E",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "unseen_ai",
+        "condition": "E"
+      },
+      "value": 51.9,
+      "unit": "percent",
+      "n": 2400,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate.unseen_ai.baseline",
+      "metric": "win_rate",
+      "group": {
+        "test_pool": "unseen_ai",
+        "condition": "baseline"
+      },
+      "value": 45.0,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_diff.human_present.H-S",
+      "metric": "win_rate_difference",
+      "group": {
+        "contrast": "H-S",
+        "test_pool": "human_present"
+      },
+      "value": 5.4,
+      "unit": "percentage_points",
+      "ci_low": 3.0,
+      "ci_high": 7.8,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_diff.unseen_ai.H-S",
+      "metric": "win_rate_difference",
+      "group": {
+        "contrast": "H-S",
+        "test_pool": "unseen_ai"
+      },
+      "value": -1.6,
+      "unit": "percentage_points",
+      "ci_low": -3.8,
+      "ci_high": 0.6,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_interaction.H-S",
+      "metric": "win_rate_interaction",
+      "group": {
+        "contrast": "(H-S | human_present) - (H-S | unseen_ai)"
+      },
+      "value": 7.0,
+      "unit": "percentage_points",
+      "ci_low": 3.7,
+      "ci_high": 10.3,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_diff.human_present.E-S",
+      "metric": "win_rate_difference",
+      "group": {
+        "contrast": "E-S",
+        "test_pool": "human_present"
+      },
+      "value": 2.7,
+      "unit": "percentage_points",
+      "ci_low": 0.8,
+      "ci_high": 4.6,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_diff.unseen_ai.E-S",
+      "metric": "win_rate_difference",
+      "group": {
+        "contrast": "E-S",
+        "test_pool": "unseen_ai"
+      },
+      "value": -0.5,
+      "unit": "percentage_points",
+      "ci_low": -2.7,
+      "ci_high": 1.7,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "win_rate_diff.human_present.H-E",
+      "metric": "win_rate_difference",
+      "group": {
+        "contrast": "H-E",
+        "test_pool": "human_present"
+      },
+      "value": 2.7,
+      "unit": "percentage_points",
+      "ci_low": 0.4,
+      "ci_high": 5.0,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "recovery.E",
+      "metric": "recovery",
+      "group": {
+        "condition": "E",
+        "test_pool": "human_present",
+        "arithmetic_check": "(E-S)/(H-S) on human_present = 2.7/5.4"
+      },
+      "value": 50.0,
+      "unit": "percent",
+      "ci_low": 31,
+      "ci_high": 72,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "route_diversity.H",
+      "metric": "route_diversity",
+      "group": {
+        "condition": "H"
+      },
+      "value": 2.07,
+      "unit": "effective_number",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "route_diversity.E",
+      "metric": "route_diversity",
+      "group": {
+        "condition": "E"
+      },
+      "value": 1.83,
+      "unit": "effective_number",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "route_diversity.S",
+      "metric": "route_diversity",
+      "group": {
+        "condition": "S"
+      },
+      "value": 1.48,
+      "unit": "effective_number",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "switching.H",
+      "metric": "switching",
+      "group": {
+        "condition": "H"
+      },
+      "value": 43,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "switching.E",
+      "metric": "switching",
+      "group": {
+        "condition": "E"
+      },
+      "value": 38,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "switching.S",
+      "metric": "switching",
+      "group": {
+        "condition": "S"
+      },
+      "value": 27,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "unsupported_repetition.H",
+      "metric": "unsupported_repetition",
+      "group": {
+        "condition": "H"
+      },
+      "value": 33,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "unsupported_repetition.E",
+      "metric": "unsupported_repetition",
+      "group": {
+        "condition": "E"
+      },
+      "value": 40,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "unsupported_repetition.S",
+      "metric": "unsupported_repetition",
+      "group": {
+        "condition": "S"
+      },
+      "value": 49,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "endorsement.all",
+      "metric": "endorsement",
+      "group": {
+        "condition": "all (H, E, S)"
+      },
+      "value": null,
+      "value_range": [
+        71,
+        72
+      ],
+      "approximate": true,
+      "unit": "percent",
+      "note": "Reported only as approximately 71-72 in every condition; no per-condition point value, so it is carried as a range and never plotted as a point.",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "joint_plan_adoption.H",
+      "metric": "joint_plan_adoption",
+      "group": {
+        "condition": "H"
+      },
+      "value": 34,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "joint_plan_adoption.S",
+      "metric": "joint_plan_adoption",
+      "group": {
+        "condition": "S"
+      },
+      "value": 24,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "joint_plan_adoption.H-S",
+      "metric": "joint_plan_adoption_difference",
+      "group": {
+        "contrast": "H-S"
+      },
+      "value": 10,
+      "unit": "percentage_points",
+      "ci_low": 3,
+      "ci_high": 17,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "same_target_vote.H",
+      "metric": "same_target_vote",
+      "group": {
+        "condition": "H"
+      },
+      "value": 36,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "same_target_vote.S",
+      "metric": "same_target_vote",
+      "group": {
+        "condition": "S"
+      },
+      "value": 31,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "same_target_vote.H-S",
+      "metric": "same_target_vote_difference",
+      "group": {
+        "contrast": "H-S"
+      },
+      "value": 5,
+      "unit": "percentage_points",
+      "ci_low": -1,
+      "ci_high": 11,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "ejection_contrast",
+      "metric": "ejection_contrast",
+      "group": {
+        "note": "reported as a single contrast with its interval; no per-condition levels supplied"
+      },
+      "value": -1.2,
+      "unit": "percentage_points",
+      "ci_low": -4.5,
+      "ci_high": 2.1,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "preference.H",
+      "metric": "preference_share",
+      "group": {
+        "condition": "H"
+      },
+      "value": 52.9,
+      "unit": "percent",
+      "ci_low": 48.0,
+      "ci_high": 57.8,
+      "n": 412,
+      "successes": 218,
+      "ci_method": "exact",
+      "skipped": 61,
+      "total_including_skipped": 473,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "preference.E",
+      "metric": "preference_share",
+      "group": {
+        "condition": "E"
+      },
+      "value": 51.1,
+      "unit": "percent",
+      "n": 188,
+      "successes": 96,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "enjoyment.H",
+      "metric": "enjoyment",
+      "group": {
+        "condition": "H"
+      },
+      "value": 3.42,
+      "unit": "score",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "enjoyment.S",
+      "metric": "enjoyment",
+      "group": {
+        "condition": "S"
+      },
+      "value": 3.39,
+      "unit": "score",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "enjoyment.H-S",
+      "metric": "enjoyment_difference",
+      "group": {
+        "contrast": "H-S"
+      },
+      "value": 0.03,
+      "unit": "score",
+      "ci_low": -0.08,
+      "ci_high": 0.14,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "quit.H",
+      "metric": "quit_rate",
+      "group": {
+        "condition": "H"
+      },
+      "value": 27.1,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "quit.S",
+      "metric": "quit_rate",
+      "group": {
+        "condition": "S"
+      },
+      "value": 29.6,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "quit.H-S",
+      "metric": "quit_rate_difference",
+      "group": {
+        "contrast": "H-S"
+      },
+      "value": -2.5,
+      "unit": "percentage_points",
+      "ci_low": -4.8,
+      "ci_high": -0.2,
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "return.H",
+      "metric": "return_rate",
+      "group": {
+        "condition": "H"
+      },
+      "value": 18.9,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "return.S",
+      "metric": "return_rate",
+      "group": {
+        "condition": "S"
+      },
+      "value": 18.2,
+      "unit": "percent",
+      "status": "manuscript_reported"
+    },
+    {
+      "value_id": "return.H-S",
+      "metric": "return_rate_difference",
+      "group": {
+        "contrast": "H-S"
+      },
+      "value": 0.7,
+      "unit": "percentage_points",
+      "ci_low": -2.4,
+      "ci_high": 3.8,
+      "status": "manuscript_reported"
+    }
+  ]
+}

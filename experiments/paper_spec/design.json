@@ -1,0 +1,45 @@
+{
+  "schema": "humanplay.paper_design.v1",
+  "design_id": "hse-design",
+  "status": "manuscript_reported",
+  "status_note": "Design parameters as supplied from the manuscript. Entered by hand; nothing here is computed from the example archive or from any run of this repository.",
+  "conditions": ["H", "S", "E"],
+  "reference_arm": "baseline",
+  "runs_per_condition": 3,
+  "rounds_per_run": 10,
+  "candidates_per_round": 8,
+  "tournament": {
+    "stages": [
+      {"candidates": 8, "games": 40},
+      {"candidates": 4, "games": 60},
+      {"candidates": 2, "games": 110}
+    ],
+    "games_per_round": 780,
+    "games_per_run": 7800
+  },
+  "frozen_evaluation": {
+    "test_pools": ["human_present", "unseen_ai"],
+    "games_per_run_per_pool": 800,
+    "games_per_condition_per_pool": 2400
+  },
+  "replay": {
+    "contexts_per_champion": 240,
+    "champions_per_condition": 3,
+    "contexts_per_condition": 720
+  },
+  "role_weights_percent": {"hidden": 58.8, "majority": 41.2},
+  "bootstrap": {"seed": 20261203, "replicates": 10000},
+  "focal_starting_policy_model": {
+    "name": "GPT-6-Luna",
+    "model_config": "experiments/models/player.yaml",
+    "runner_config": "experiments/runner/full.yaml#models.player",
+    "override": "python -m humanplay run fresh --config experiments/runner/full.yaml --model <vendor/slug>"
+  },
+  "not_supplied": [
+    "opponent, optimizer and explorer models",
+    "sampling parameters (temperature, top_p, output-token limit) for any model",
+    "number of frozen-evaluation games for the baseline arm",
+    "game size, role counts and the starting prompt text",
+    "interval level and method for intervals other than the exact preference interval"
+  ]
+}
