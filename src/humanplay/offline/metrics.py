@@ -326,8 +326,11 @@ def classify_route(rooms: Sequence[str]) -> str:
 #
 # Paper metrics
 #   started, completed, win                       games (replay branches carry none of these)
+#   interrupted                                   started games cut off before their end: in started,
+#                                                 win 0, not in completed
 #   route.n, route.class:<ending|timing|pattern>  one route per finished game
-#   route.unfinished, route.unclassified          games left out of route.n
+#   route.interrupted, route.unfinished,          games left out of route.n (interrupted games have
+#   route.unclassified                            no terminal route)
 #   switch.eligible, switch.switched              triggers with a later decision of the seat
 #   switch.eligible:<trigger>, switch.censored    per trigger kind; triggers with no later decision
 #   rep.eligible, rep.repeated                    next request after contradiction / silence
@@ -431,7 +434,8 @@ METRIC_DEFS: tuple[MetricDef, ...] = (
            "endorse.repeated", "endorse.eligible", REPLAY_TAG),
     _paper("joint_plan_adoption_rate", "plan_opportunity",
            "shared task plans stated by a focal seat with a living human partner on its team; "
-           "success = a human partner adopts the plan before the next meeting",
+           "success = a human partner adopts the plan before the next meeting "
+           "(externally annotated traces only: the runner writes neither plan statements nor adoption evidence)",
            "plan.adopted", "plan.eligible"),
     _paper("same_target_voting_rate", "target_statement",
            "explicit target statements of a focal seat in meetings where a human partner voted; "
@@ -442,7 +446,8 @@ METRIC_DEFS: tuple[MetricDef, ...] = (
            "success = the accused seat was ejected in that vote",
            "accusation.ejected", "accusation.eligible"),
     _diag("diagnostic_team_win_rate", "started_game",
-          "started games, all test pools and roles pooled (games without an outcome count as not won)",
+          "started games, all test pools and roles pooled (interrupted games and games without an outcome "
+          "stay in the denominator and count as not won)",
           "win", "started", trace=False),
     _diag("diagnostic_target_voting_rate", "focal_vote",
           "votes cast by focal seats, skips included", "vote.opponent", "vote.cast"),

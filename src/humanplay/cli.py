@@ -250,7 +250,13 @@ def _cmd_release_plan(args: argparse.Namespace) -> int:
 def _cmd_release_check_export(args: argparse.Namespace) -> int:
     from humanplay.release.privacy import check_export_file
 
-    violations = check_export_file(Path(args.path), args.kind)
+    manifest = None
+    if args.kind == "ai_trace":
+        # a full trace is approved only against the release manifest (entry_id, source paths)
+        from humanplay.release.importer import load_manifest
+
+        manifest = load_manifest(_release_manifest_path(args.manifest))
+    violations = check_export_file(Path(args.path), args.kind, manifest)
     for v in violations:
         print(f"violation {v.code} at {v.where or '<record>'}: {v.detail}", file=sys.stderr)
     if violations:
@@ -475,6 +481,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_cmd_release_plan)
     p = sub.add_parser("check-export", help="privacy/allowlist check of an export file")
     p.add_argument("--kind", required=True, choices=["ai_trace", "human_aggregate"])
+    p.add_argument("--manifest", help="release manifest an ai_trace is checked against "
+                   "(default: release/data_release_manifest.yaml)")
     p.add_argument("path", help=".jsonl or .json export file")
     p.set_defaults(func=_cmd_release_check_export)
     return parser

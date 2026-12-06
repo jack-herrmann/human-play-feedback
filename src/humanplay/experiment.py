@@ -923,8 +923,11 @@ class Experiment:
             if directory.exists():
                 raise FileExistsError(f"{directory} already exists; a fresh run never reuses a run_id")
         self.data_dir.mkdir(parents=True)
+        # the backend label is written next to the resolved config, so a run directory says which
+        # backend produced it (offline_scripted or openrouter) even when no summary was written
+        resolved = {**self.cfg.model_dump(mode="json"), "backend": getattr(self.client, "backend", "unknown")}
         (self.data_dir / "config.resolved.json").write_text(
-            json.dumps(self.cfg.model_dump(mode="json"), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            json.dumps(resolved, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         entries: list[dict[str, Any]] = [
             {"condition": "baseline", "run": None, "prompt": PromptVersion("p-initial", self.cfg.initial_prompt)}]
         status = "complete"

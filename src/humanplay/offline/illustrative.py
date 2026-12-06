@@ -1,7 +1,7 @@
 """Offline mode 1: balanced illustrative-example analysis.
 
-Picks the same number of games from every (condition, focal_won) cell so that a reader
-can look at comparable wins and losses side by side. Because the cells are equalized
+Picks the same number of completed games from every (condition, focal_won) cell so that a
+reader can look at comparable wins and losses side by side. Interrupted games are left out. Because the cells are equalized
 on purpose, the output says nothing about how often anything happens. The output type
 (ExampleSet) hard-codes ``inference_scope = "illustrative_only"`` and this module
 computes no rate, mean, interval or test.
@@ -18,6 +18,9 @@ from humanplay.paths import check_write, repo_root
 from humanplay.schemas.common import Condition, Phase
 from humanplay.schemas.examples import Example, ExampleCell, ExampleSet
 from humanplay.schemas.outcome import GameOutcome
+
+
+INTERRUPTED = "interrupted"
 
 
 class ShortfallError(Exception):
@@ -38,10 +41,14 @@ def select_balanced(
     phase: Phase | None = Phase.EVALUATION,
     allow_shortfall: bool = False,
 ) -> ExampleSet:
-    """Deterministically choose ``per_cell`` games per (condition, focal_won) cell."""
+    """Deterministically choose ``per_cell`` completed games per (condition, focal_won) cell.
+
+    Interrupted games (``end_reason = "interrupted"``) were cut off, not lost: they are not
+    completed games and are never selected, so a loss cell holds completed losses only.
+    """
     if per_cell < 1:
         raise ValueError("per_cell must be >= 1")
-    pool = [o for o in outcomes if phase is None or o.phase is phase]
+    pool = [o for o in outcomes if (phase is None or o.phase is phase) and o.end_reason != INTERRUPTED]
     if len({o.lineage.origin for o in pool}) > 1:
         raise MixedOriginError("fresh and archived outcomes must be analysed separately")
     if len({o.game_id for o in pool}) != len(pool):

@@ -22,8 +22,10 @@ experience            enjoyment (mean rating), quit rate and return rate per arm
                       from typed ``experience_observation`` records; ``not_estimable`` with the
                       reason when no observation of that kind was supplied
 win rate              per test pool, standardized over the focal role with weights
-                      58.8% hidden / 41.2% majority; contrasts use the role/seat/human-count
-                      strata present in both arms
+                      58.8% hidden / 41.2% majority; contrasts use only the games on
+                      ``evaluation_slot_key`` values that both arms played, and are
+                      ``not_estimable`` when a required role has no such pair (a shared
+                      role/seat/human-count stratum is not a pair)
 interaction           (H - S | human_present) - (H - S | unseen_ai)
 recovery              (E - S) / (H - S) on the human-present pool
 route                 one class per finished game: ending | early/late | coordinated/independent
@@ -34,7 +36,10 @@ unsupported           in a replay branch whose controlled response is a contradi
 repetition            silence, the next request repeats the original one; branches with an
                       endorsement are measured separately (``endorsed_repetition_rate``)
 repetition recovery   (S - E) / (S - H) on the unsupported repetition rate
-joint-plan adoption   a human partner adopts a shared task plan / eligible plan opportunities
+joint-plan adoption   a human partner adopts a shared task plan / eligible plan opportunities.
+                      Needs externally annotated traces: the runner in this repository has no
+                      ``plan`` statement and writes no adoption evidence, so its traces (fresh
+                      human play included) never make this metric estimable
 same-target voting    a human partner votes for the target a focal seat stated explicitly /
                       eligible target statements
 ejection after        the accused seat is ejected / targeted accusations that reached a vote;
@@ -42,6 +47,11 @@ accusation            reported per arm and as H - S
 
 Every event rate keeps ``eligible_events`` and ``success_events``; a rate without eligible
 events is ``not_estimable``.
+
+Interrupted games (``end_reason = "interrupted"``, or a trace cut off by an ``interrupted``
+event) were started: they stay in every per-started-game denominator and count as not won.
+They are not completed games: they are left out of ``n_completed``, get no route class
+(``route.interrupted``) and are never drawn as completed-only examples.
 
 Diagnostic metrics (earlier approximations; ``diagnostic_`` names)
 -----------------------------------------------------------------
@@ -87,7 +97,17 @@ POOLED = "pooled"
 LAST_OPT = "optimization_last"
 EVAL = m.EVAL_TAG
 REPLAY = m.REPLAY_TAG
+SLOT = "slot"                                   # cells of one arm on one evaluation slot (started, win)
+INTERRUPTED = "interrupted"
 PLAN_INTENT = "plan"
+EXTERNAL_ANNOTATION_METRICS = ("joint_plan_adoption_rate",)
+PLAN_ANNOTATION_NOTE = (
+    "requires externally annotated traces: plan statements (intent 'plan', plan_id / room) and human "
+    "adoption evidence (adopts_plan) are not written by the runner in this repository, so fresh play, "
+    "human-present play included, cannot make this metric estimable"
+)
+NO_COMMON_SLOT = ("no evaluation_slot_key is common to both arms; a shared role/seat/human-count "
+                  "stratum is not a pair")
 PAPER_CONTRASTS = (("H", "S"), ("E", "S"), ("H", "E"))
 COORDINATION_METRICS = ("joint_plan_adoption_rate", "same_target_voting_rate",
                         "ejection_rate_after_targeted_accusation")
@@ -153,7 +173,10 @@ class GameUnit(StrictModel):
     iteration: int | None
     run_key: str
     seed: int
-    completed: bool
+    completed: bool = Field(description="Reached the outcome writer without being interrupted")
+    interrupted: bool = Field(
+        default=False, description="Cut off before its end (end_reason 'interrupted'): started, not won, "
+        "not completed")
     has_trace: bool
     focal_team: str | None
     focal_role: str | None
@@ -179,6 +202,8 @@ class GameUnit(StrictModel):
             raise ValueError("archived records form archived groups; they are not training lineages")
         if self.arm_kind == "archived_group" and not self.arm.startswith("archived:"):
             raise ValueError("an archived group must be labelled 'archived:<archive_id>'")
+        if self.interrupted and (self.completed or self.counts.get("completed") or self.counts.get("win")):
+            raise ValueError("an interrupted game is neither completed nor won")
         return self
 
     @property
@@ -209,7 +234,9 @@ def extract_counts(
     human partner   ``human_action`` events of a human seat on the focal team
                     (``payload.adopts_plan`` or a move to the planned room adopts a plan)
     ending          ``game_end`` with ``payload.reason``; ``game_config.max_ticks`` in the
-                    setup event gives the tick budget for early/late
+                    setup event gives the tick budget for early/late. A game with
+                    ``end_reason`` ``interrupted`` or a system ``interrupted`` event has no
+                    terminal route: it adds ``route.interrupted`` and no route class
     """
     focal = set(focal_seats)
     partners = {s for s in human_seats if team_of.get(s) == focal_team}
@@ -241,6 +268,7 @@ def extract_counts(
     joint_points = coordinated_points = 0
     ending: str | None = None
     end_tick: int | None = None
+    interrupted = end_reason == INTERRUPTED
 
     def flush_routes() -> None:
         for path in routes.values():
@@ -286,6 +314,9 @@ def extract_counts(
             reason = payload.get("reason")
             ending = str(reason) if reason else None
             end_tick = event.round
+            interrupted = interrupted or ending == INTERRUPTED
+        elif event.kind == "system" and event.content == INTERRUPTED:
+            interrupted = True
         elif event.kind == "system" and event.content == "meeting_started":
             flush_routes()
             accusations = {}
@@ -393,7 +424,9 @@ def extract_counts(
             add(f"switch.switched:{kind}")
 
     ending = ending or end_reason
-    if ending is None:
+    if interrupted:
+        add("route.interrupted")                             # cut off: no terminal route
+    elif ending is None:
         add("route.unfinished")
     elif not isinstance(max_ticks, int) or max_ticks < 1:
         add("route.unclassified")
@@ -482,9 +515,10 @@ def build_units(
     """Join outcomes, traces and start-ledger lines into one unit per started game.
 
     Records are joined by game id; a ledger line (``games_started.jsonl``) joins the record of
-    the same run and game id. A game with an outcome is completed. A game with a trace or a
-    ledger line and no outcome was started and not completed: it stays in every
-    per-started-game denominator, once, and counts as not won.
+    the same run and game id. A game with an outcome is completed, unless the outcome says
+    it was interrupted (``end_reason = "interrupted"``). An interrupted game, and a game with
+    a trace or a ledger line and no outcome, was started and not completed: it stays in every
+    per-started-game denominator, once, counts as not won, and has no route class.
 
     Without an outcome the focal seat is the one the record names: ``trace.focal_seat`` /
     ``trace.focal_role``, else the ledger line. It is never inferred from the seats that
@@ -544,8 +578,12 @@ def build_units(
         focal_seats: tuple[int, ...] = ()
         focal_team = focal_role = None
         n_human: int | None = None
+        interrupted = outcome is not None and outcome.end_reason == INTERRUPTED
         if outcome is not None:
-            if not is_replay:
+            if interrupted and not is_replay:
+                counts["interrupted"] = 1.0
+                counts["win"] = 0.0                          # started, never a win, not completed
+            elif not is_replay:
                 counts["completed"] = 1.0
                 counts["win"] = float(outcome.focal_won)
             human_seats = tuple(s.seat for s in outcome.seats if s.controller == "human")
@@ -604,7 +642,8 @@ def build_units(
                 game_id=game_id, arm=arm, arm_kind=arm_kind, origin=origin,
                 recorded_condition=source.condition.value, phase=source.phase, iteration=source.iteration,
                 run_key=(run_keys or {}).get(game_id) or run_key,
-                seed=source.seed, completed=outcome is not None, has_trace=trace is not None,
+                seed=source.seed, completed=outcome is not None and not interrupted,
+                interrupted=interrupted, has_trace=trace is not None,
                 focal_team=focal_team, focal_role=focal_role, focal_seats=focal_seats,
                 n_human_seats=n_human, stratum=stratum_label(focal_role, focal_seats, n_human),
                 counts=counts, role_class=role_class_of(focal_team, focal_role), test_pool=test_pool,
@@ -639,6 +678,11 @@ class BootstrapSettings(StrictModel):
         default="evaluation_slot_key",
         description="Games of every arm on one evaluation slot (test pool, seed, focal seat, focal role, "
                     "period) are resampled together. match_id only pairs a trained game with its baseline game")
+    contrast_pairing: Literal["games on evaluation_slot_key values common to both arms"] = Field(
+        default="games on evaluation_slot_key values common to both arms",
+        description="A cross-arm contrast uses only the games of the two arms on evaluation slots both arms "
+                    "played. Win-rate contrasts pair again in every replicate; a role without a pair makes "
+                    "the contrast not_estimable. A shared role/seat/human-count stratum is not a pair")
     role_weights: dict[str, float] = Field(default_factory=lambda: dict(m.ROLE_WEIGHTS))
     recomputed_per_replicate: Literal["levels, contrasts, interaction, recovery"] = (
         "levels, contrasts, interaction, recovery"
@@ -651,7 +695,9 @@ class ArmSummary(StrictModel):
     phase: str
     n_runs: int
     n_started: int
-    n_completed: int
+    n_completed: int = Field(description="Games with an outcome that were not interrupted")
+    n_interrupted: int = Field(default=0, description="Started games cut off before their end; in n_started, "
+                               "not in n_completed, counted as not won")
     n_with_trace: int
     strata: dict[str, int]
 
@@ -719,27 +765,33 @@ def _one(values: Iterable[str | None]) -> str | None:
     return distinct.pop() if len(distinct) == 1 else None
 
 
-def _matched_weights(totals: m.Totals, arm_a: str, arm_b: str) -> dict[str, float]:
+def _pair_tag(arm_a: str, arm_b: str) -> str:
+    """Tag of the cells that hold only the games of two arms on their common evaluation slots."""
+    return f"paired:{arm_a}:{arm_b}"
+
+
+def _matched_weights(totals: m.Totals, arm_a: str, arm_b: str, tag_name: str = EVAL) -> dict[str, float]:
     """Weights of the strata present in both arms: pooled share of started games."""
     sizes = {}
     for cell, counts in totals.items():
         arm, tag, stratum = cell.split(SEP)
-        if tag == EVAL and arm == arm_a and counts.get("started", 0) > 0:
-            other = totals.get(_cell(arm_b, EVAL, stratum), {}).get("started", 0)
+        if tag == tag_name and arm == arm_a and counts.get("started", 0) > 0:
+            other = totals.get(_cell(arm_b, tag_name, stratum), {}).get("started", 0)
             if other > 0:
                 sizes[stratum] = counts["started"] + other
     total = sum(sizes.values())
     return {stratum: size / total for stratum, size in sorted(sizes.items())}
 
 
-def _contrast(totals: m.Totals, metric: str, arm_a: str, arm_b: str, weights: Mapping[str, float]) -> float | None:
+def _contrast(totals: m.Totals, metric: str, arm_a: str, arm_b: str, weights: Mapping[str, float],
+              tag: str = EVAL) -> float | None:
     """Sum over matched strata of weight * (metric in a - metric in b); None if any is missing."""
     if not weights:
         return None
     value = 0.0
     for stratum, weight in weights.items():
-        a = m.STATISTICS[metric](totals.get(_cell(arm_a, EVAL, stratum), {}))
-        b = m.STATISTICS[metric](totals.get(_cell(arm_b, EVAL, stratum), {}))
+        a = m.STATISTICS[metric](totals.get(_cell(arm_a, tag, stratum), {}))
+        b = m.STATISTICS[metric](totals.get(_cell(arm_b, tag, stratum), {}))
         if a is None or b is None:
             return None
         value += weight * (a - b)
@@ -750,11 +802,20 @@ def _rate_of(counts: Mapping[str, float]) -> float | None:
     return m.ratio(counts.get("win", 0.0), counts.get("started", 0.0))
 
 
+def _slot_of(unit: GameUnit) -> str | None:
+    """Evaluation slot of an evaluation game; None for everything else."""
+    if unit.unit_kind != "game" or unit.phase is not Phase.EVALUATION:
+        return None
+    return unit.evaluation_slot_key
+
+
 class _Design:
-    """Which strata belong to which (test pool, role) cell, and the paper statistics on totals."""
+    """Which strata and evaluation slots belong to which (test pool, role) cell, and the paper
+    statistics on totals."""
 
     def __init__(self, units: Sequence[GameUnit]) -> None:
         info: dict[str, tuple[str | None, str | None]] = {}
+        slot_info: dict[str, tuple[str | None, str | None]] = {}
         for unit in units:
             if unit.unit_kind != "game" or unit.phase is not Phase.EVALUATION:
                 continue
@@ -764,6 +825,14 @@ class _Design:
                     f"stratum {unit.stratum!r} mixes test pools or role classes; "
                     "set test_population on every evaluation record"
                 )
+            slot = _slot_of(unit)
+            if slot is not None and slot_info.setdefault(slot, key) != key:
+                raise ValueError(f"evaluation_slot_key {slot!r} mixes test pools or role classes")
+        self.slots: dict[tuple[str, str], list[str]] = {}
+        for slot, (pool, role) in sorted(slot_info.items()):
+            if pool is not None and role is not None:
+                self.slots.setdefault((pool, role), []).append(slot)
+        self._slot_cells: dict[tuple[str, str, str], list[str]] = {}
         self.strata: dict[tuple[str, str], list[str]] = {}
         for stratum, (pool, role) in sorted(info.items()):
             if pool is not None and role is not None:
@@ -785,22 +854,45 @@ class _Design:
         """Role-standardized win rate of one arm in one test pool."""
         return m.role_standardized({r: _rate_of(self.cell_counts(t, arm, pool, r)) for r in m.ROLE_WEIGHTS})
 
-    def matched_strata(self, t: m.Totals, arm_a: str, arm_b: str, pool: str, role: str) -> list[str]:
-        return [s for s in self.strata.get((pool, role), ())
-                if t.get(_cell(arm_a, EVAL, s), {}).get("started", 0) > 0
-                and t.get(_cell(arm_b, EVAL, s), {}).get("started", 0) > 0]
+    def _cells(self, arm: str, pool: str, role: str) -> list[str]:
+        key = (arm, pool, role)
+        if key not in self._slot_cells:
+            self._slot_cells[key] = [_cell(arm, SLOT, slot) for slot in self.slots.get((pool, role), ())]
+        return self._slot_cells[key]
+
+    def paired_counts(self, t: m.Totals, arm_a: str, arm_b: str, pool: str, role: str) -> dict[str, float]:
+        """Started games and wins of both arms on the evaluation slots both arms played.
+
+        A slot counts only when each arm has a started game on it in ``t``; games of either arm
+        on any other slot are left out. Keys: ``slots``, ``started_a``, ``win_a``, ``started_b``,
+        ``win_b``.
+        """
+        out = {"slots": 0.0, "started_a": 0.0, "win_a": 0.0, "started_b": 0.0, "win_b": 0.0}
+        for cell_a, cell_b in zip(self._cells(arm_a, pool, role), self._cells(arm_b, pool, role)):
+            a, b = t.get(cell_a), t.get(cell_b)
+            if not a or not b:
+                continue
+            started_a, started_b = a.get("started", 0.0), b.get("started", 0.0)
+            if started_a <= 0 or started_b <= 0:
+                continue
+            out["slots"] += 1
+            out["started_a"] += started_a
+            out["win_a"] += a.get("win", 0.0)
+            out["started_b"] += started_b
+            out["win_b"] += b.get("win", 0.0)
+        return out
 
     def win_contrast(self, t: m.Totals, arm_a: str, arm_b: str, pool: str) -> float | None:
-        """Role-standardized a - b over the strata both arms have, weighted by matched games."""
+        """Role-standardized a - b over the games on evaluation slots common to both arms.
+
+        None when the hidden or the majority role has no common slot: a role/seat/human-count
+        stratum that both arms happen to have is not a pair.
+        """
         by_role: dict[str, float | None] = {}
         for role in m.ROLE_WEIGHTS:
-            strata = self.matched_strata(t, arm_a, arm_b, pool, role)
-            sizes = {s: t[_cell(arm_a, EVAL, s)]["started"] + t[_cell(arm_b, EVAL, s)]["started"] for s in strata}
-            total = sum(sizes.values())
-            by_role[role] = None if not total else sum(
-                sizes[s] / total * (_rate_of(t[_cell(arm_a, EVAL, s)]) - _rate_of(t[_cell(arm_b, EVAL, s)]))
-                for s in strata
-            )
+            c = self.paired_counts(t, arm_a, arm_b, pool, role)
+            by_role[role] = (None if not c["slots"]
+                             else c["win_a"] / c["started_a"] - c["win_b"] / c["started_b"])
         return m.role_standardized(by_role)
 
 
@@ -852,9 +944,35 @@ def analyze(
 
     tagged = [(u, tag_of(u)) for u in units]
     used = [(u, tag) for u, tag in tagged if tag is not None]
+    lineage_arms = [a for a in arms if kind_of[a] == "training_lineage"]
+    if contrasts is None:
+        contrasts = [(a, baseline_arm) for a in lineage_arms if a != baseline_arm] if baseline_arm in arms else []
+    # Cross-arm contrasts are formed on evaluation slots both arms played, never on a merely shared stratum.
+    slot_arms: dict[str, set[str]] = {}
+    for unit, tag in used:
+        if tag == EVAL and _slot_of(unit) is not None:
+            slot_arms.setdefault(unit.evaluation_slot_key, set()).add(unit.arm)
+
+    def common_slot(unit: GameUnit, arm_a: str, arm_b: str) -> bool:
+        slot = _slot_of(unit)
+        return slot is not None and {arm_a, arm_b} <= slot_arms.get(slot, set())
+
+    def extra_cells(unit: GameUnit, tag: str) -> list[tuple[str, dict[str, float]]]:
+        """Cells of an evaluation game besides its (arm, tag, stratum) cell: its slot cell, and the
+        paired cell of every configured contrast whose two arms both played its slot."""
+        if tag != EVAL or _slot_of(unit) is None:
+            return []
+        wins = {k: unit.counts[k] for k in ("started", "win") if k in unit.counts}
+        cells = [(_cell(unit.arm, SLOT, unit.evaluation_slot_key), wins)]
+        cells += [(_cell(unit.arm, _pair_tag(a, b), unit.stratum), unit.counts)
+                  for a, b in dict.fromkeys(contrasts) if unit.arm in (a, b) and common_slot(unit, a, b)]
+        return cells
+
     totals: m.Totals = {}
     for unit, tag in used:
         m.add_counts(totals.setdefault(_cell(unit.arm, tag, unit.stratum), {}), unit.counts)
+        for cell, counts in extra_cells(unit, tag):
+            m.add_counts(totals.setdefault(cell, {}), counts)
     eval_units = {arm: [u for u, tag in used if u.arm == arm and tag == EVAL] for arm in arms}
     replay_units = {arm: [u for u, tag in used if u.arm == arm and tag == REPLAY] for arm in arms}
     pool_units = {EVAL: eval_units, REPLAY: replay_units}
@@ -862,17 +980,15 @@ def analyze(
     fresh = DataOrigin.ARCHIVED not in origins
     diagnostic_defs = [d for d in m.METRIC_DEFS if d.scope == "diagnostic"]
 
-    lineage_arms = [a for a in arms if kind_of[a] == "training_lineage"]
-    if contrasts is None:
-        contrasts = [(a, baseline_arm) for a in lineage_arms if a != baseline_arm] if baseline_arm in arms else []
-    weights = {pair: _matched_weights(totals, *pair) for pair in contrasts if pair[0] in arms and pair[1] in arms}
+    weights = {pair: _matched_weights(totals, *pair, _pair_tag(*pair))
+               for pair in contrasts if pair[0] in arms and pair[1] in arms}
     # weights restricted, per metric, to the strata where both arms have a value
     usable: dict[tuple[str, str, str], dict[str, float]] = {}
     for pair, pair_weights in weights.items():
         for d in diagnostic_defs:
             kept = {
                 s: w for s, w in pair_weights.items()
-                if _contrast(totals, d.name, pair[0], pair[1], {s: 1.0}) is not None
+                if _contrast(totals, d.name, pair[0], pair[1], {s: 1.0}, _pair_tag(*pair)) is not None
             }
             norm = sum(kept.values())
             usable[(*pair, d.name)] = {s: w / norm for s, w in kept.items()} if norm else {}
@@ -898,7 +1014,8 @@ def analyze(
             for pool in m.TEST_POOLS:
                 put(f"{arm}{SEP}win_rate{SEP}{pool}", design.win_rate(t, arm, pool), arm)
         for (arm_a, arm_b, name), w in usable.items():
-            put(f"{arm_a}{SEP}{name}{SEP}{arm_b}", _contrast(t, name, arm_a, arm_b, w), arm_a, arm_b)
+            put(f"{arm_a}{SEP}{name}{SEP}{arm_b}",
+                _contrast(t, name, arm_a, arm_b, w, _pair_tag(arm_a, arm_b)), arm_a, arm_b)
         for arm in recovery_arms:
             put(f"{arm}{SEP}baseline_recovery",
                 m.recovery_ratio(win.get(arm), win.get(baseline_arm), win.get(reference_arm)),
@@ -927,8 +1044,11 @@ def analyze(
         [
             BootstrapUnit(group=u.arm, run=u.run_key, match_key=u.match_key or f"{u.phase.value}:{u.seed}",
                           stratum=f"{tag}{SEP}{u.stratum}" if tag == REPLAY else u.stratum,
-                          cell=_cell(u.arm, tag, u.stratum), counts=u.counts)
+                          cell=cell, counts=counts)
             for u, tag in used
+            # one game, several cells: every copy shares the run and the matched-game key, so the
+            # bootstrap draws them together
+            for cell, counts in [(_cell(u.arm, tag, u.stratum), u.counts), *extra_cells(u, tag)]
         ],
         statistic, seed=seed, n_replicates=n_replicates, level=level,
         groups_of=lambda key: [arm for arm in deps.get(key, []) if arm in kind_of],
@@ -976,7 +1096,8 @@ def analyze(
                       else f"no games with focal role(s) {', '.join(absent)}; role standardization needs both")
             results.append(result(
                 f"{arm}{SEP}win_rate{SEP}{pool_name}", arm, metric="win_rate", unit="started_game",
-                basis="started games of the test pool; role-standardized (games without an outcome count as not won)",
+                basis="started games of the test pool; role-standardized (interrupted games and games "
+                      "without an outcome stay in the denominator and count as not won)",
                 status="all_started", stratum=f"test_pool={pool_name}", w=role_w, pool=games, reason=reason,
                 numerator=counts.get("win", 0.0), denominator=counts.get("started", 0.0),
                 eligible=counts.get("started", 0.0), success=counts.get("win", 0.0),
@@ -992,10 +1113,17 @@ def analyze(
                 reason = "no usable trace for any game of this arm"
             else:
                 reason = f"no eligible events: {d.denominator_basis}"
+            if d.name in EXTERNAL_ANNOTATION_METRICS:
+                reason += "; " + PLAN_ANNOTATION_NOTE
             notes = [f"traces available for {n_trace} of {len(pool)} games"] if d.needs_trace and n_trace < len(pool) else []
+            if d.name in EXTERNAL_ANNOTATION_METRICS:
+                notes.append(PLAN_ANNOTATION_NOTE)
+            if d.name == "diagnostic_team_win_rate" and pooled.get("interrupted"):
+                notes.append(f"interrupted games, in the denominator as not won: {pooled['interrupted']}")
             if d.name == "route_diversity":
                 notes.append(f"route class counts: {dict(sorted(m.route_class_counts(pooled).items()))}")
-                left_out = {k: pooled[k] for k in ("route.unfinished", "route.unclassified") if pooled.get(k)}
+                left_out = {k: pooled[k] for k in ("route.interrupted", "route.unfinished", "route.unclassified")
+                            if pooled.get(k)}
                 if left_out:
                     notes.append(f"games without a route class: {left_out}")
             elif d.name == "diagnostic_room_route_diversity":
@@ -1037,20 +1165,30 @@ def analyze(
     for arm_a, arm_b in contrasts:
         for d in diagnostic_defs:
             w = usable.get((arm_a, arm_b, d.name), {})
-            both = [u for a in (arm_a, arm_b) for u in eval_units.get(a, []) if u.stratum in w]
-            all_strata = {u.stratum for a in (arm_a, arm_b) for u in eval_units.get(a, [])}
-            dropped = sorted(all_strata - set(w))
+            every = [u for a in (arm_a, arm_b) for u in eval_units.get(a, [])]
+            paired = [u for u in every if common_slot(u, arm_a, arm_b)]
+            both = [u for u in paired if u.stratum in w]
+            dropped = sorted({u.stratum for u in every} - set(w))
             if arm_a not in arms or arm_b not in arms:
                 reason = "no games for one of the arms"
+            elif not paired:
+                reason = NO_COMMON_SLOT
             elif not weights.get((arm_a, arm_b)):
-                reason = "no role/seat/human-count stratum is present in both arms"
+                reason = ("games on the common evaluation slots share no role/seat/human-count stratum "
+                          "in both arms")
             else:
                 reason = "metric is not estimable in both arms in any matched stratum"
+            notes = [f"strata without a match, excluded: {dropped}"] if dropped else []
+            if len(paired) < len(every):
+                notes.append(f"games not on an evaluation slot common to both arms, excluded: "
+                             f"{len(every) - len(paired)} of {len(every)}")
             results.append(result(
                 f"{arm_a}{SEP}{d.name}{SEP}{arm_b}", arm_a, contrast_arm=arm_b, metric=f"{d.name}_difference",
-                unit=d.analysis_unit, basis=d.denominator_basis, status=d.completion_status,
+                unit=d.analysis_unit,
+                basis=d.denominator_basis + "; games on evaluation slots common to both arms only",
+                status=d.completion_status,
                 stratum="matched: " + "; ".join(w) if w else "matched: none", w=dict(w), pool=both, reason=reason,
-                notes=[f"strata without a match, excluded: {dropped}"] if dropped else [],
+                notes=notes,
             ))
     for arm in recovery_arms:
         gone = missing(baseline_arm, reference_arm)
@@ -1066,35 +1204,56 @@ def analyze(
 
     if fresh:
         # paper contrasts between training lineages; never formed for archived groups
-        def win_components(pool_name: str, *needed: str) -> dict[str, dict[str, float]]:
-            out = {}
-            for a in needed:
-                c = design.pool_counts(totals, a, pool_name)
-                out[a] = {"eligible": c.get("started", 0.0), "success": c.get("win", 0.0)}
-            return out
+        def paired_by_role(pool_name: str, arm_a: str, arm_b: str) -> dict[str, dict[str, float]]:
+            return {r: design.paired_counts(totals, arm_a, arm_b, pool_name, r) for r in role_w}
 
-        def win_reason(pool_name: str, *needed: str) -> str:
-            gone = missing(*needed)
+        def win_components(pool_name: str, arm_a: str, arm_b: str) -> dict[str, dict[str, float]]:
+            """Started games and wins of each arm on the slots common to the two arms."""
+            c = paired_by_role(pool_name, arm_a, arm_b)
+            return {arm_a: {"eligible": sum(x["started_a"] for x in c.values()),
+                            "success": sum(x["win_a"] for x in c.values())},
+                    arm_b: {"eligible": sum(x["started_b"] for x in c.values()),
+                            "success": sum(x["win_b"] for x in c.values())}}
+
+        def win_reason(pool_name: str, arm_a: str, arm_b: str, *more: str) -> str:
+            gone = missing(arm_a, arm_b, *more)
             if gone:
                 return f"no evaluation games for arm(s): {', '.join(gone)}"
-            return (f"test pool {pool_name}: no role/seat/human-count stratum with games of every arm "
-                    "for both the hidden and the majority role")
+            unpaired = [r for r, c in paired_by_role(pool_name, arm_a, arm_b).items() if not c["slots"]]
+            if not unpaired:
+                return "the contrast is missing or its denominator is zero"
+            return (f"test pool {pool_name}: no evaluation_slot_key common to {arm_a} and {arm_b} for focal "
+                    f"role(s) {', '.join(unpaired)}; the contrast needs a pair in both the hidden and the "
+                    "majority role, and a shared role/seat/human-count stratum is not a pair")
+
+        def pair_units(pool_name: str, arm_a: str, arm_b: str) -> list[GameUnit]:
+            return [u for u in in_pool(pool_name, arm_a, arm_b)
+                    if u.role_class is not None and common_slot(u, arm_a, arm_b)]
+
+        def pair_notes(pool_name: str, arm_a: str, arm_b: str) -> list[str]:
+            every = in_pool(pool_name, arm_a, arm_b)
+            left_out = len(every) - len(pair_units(pool_name, arm_a, arm_b))
+            return ([f"games not on an evaluation slot common to {arm_a} and {arm_b}, excluded: "
+                     f"{left_out} of {len(every)}"] if left_out else [])
 
         def in_pool(pool_name: str | None, *needed: str) -> list[GameUnit]:
             return [u for a in needed for u in eval_units.get(a, [])
                     if pool_name is None or u.test_pool == pool_name]
 
-        win_basis = "started games of the test pool, strata present in both arms; role-standardized"
+        win_basis = ("started games of the test pool on evaluation slots (evaluation_slot_key) common to "
+                     "both arms; role-standardized")
         for arm_a, arm_b in PAPER_CONTRASTS:
             for pool_name in m.TEST_POOLS:
-                matched = [s for r in role_w for s in design.matched_strata(totals, arm_a, arm_b, pool_name, r)]
+                slots = {r: int(c["slots"]) for r, c in paired_by_role(pool_name, arm_a, arm_b).items()}
                 results.append(result(
                     f"{arm_a}{SEP}win_rate_difference{SEP}{arm_b}{SEP}{pool_name}", arm_a, contrast_arm=arm_b,
                     metric="win_rate_difference", unit="started_game", basis=win_basis, status="all_started",
-                    stratum=f"test_pool={pool_name}; matched: " + ("; ".join(matched) or "none"), w=role_w,
-                    pool=[u for u in in_pool(pool_name, arm_a, arm_b) if u.stratum in matched],
+                    stratum=f"test_pool={pool_name}; common evaluation slots: "
+                            + ", ".join(f"{r}={n}" for r, n in slots.items()), w=role_w,
+                    pool=pair_units(pool_name, arm_a, arm_b),
                     reason=win_reason(pool_name, arm_a, arm_b),
                     components=win_components(pool_name, arm_a, arm_b),
+                    notes=pair_notes(pool_name, arm_a, arm_b),
                 ))
         bad_pool = next((p for p in m.TEST_POOLS
                          if point.get(f"H{SEP}win_rate_difference{SEP}S{SEP}{p}") is None), m.TEST_POOLS[0])
@@ -1102,17 +1261,31 @@ def analyze(
             f"H{SEP}win_rate_interaction{SEP}S", "H", contrast_arm="S", metric="win_rate_interaction",
             unit="started_game", basis="(H - S | human_present) - (H - S | unseen_ai); " + win_basis,
             status="all_started", stratum="test_pool=human_present minus test_pool=unseen_ai", w=role_w,
-            pool=in_pool(None, "H", "S"), reason=win_reason(bad_pool, "H", "S"),
+            pool=[u for p in m.TEST_POOLS for u in pair_units(p, "H", "S")], reason=win_reason(bad_pool, "H", "S"),
             components={f"{a}|{p}": c for p in m.TEST_POOLS for a, c in win_components(p, "H", "S").items()},
+            notes=[n for p in m.TEST_POOLS for n in pair_notes(p, "H", "S")],
         ))
         gone = missing("E", "S", "H")
+        human = "human_present"
+        if gone:
+            reason = f"no evaluation games for arm(s): {', '.join(gone)}"
+        else:
+            bad_pair = next((pair for pair in (("E", "S"), ("H", "S"))
+                             if point.get(f"{pair[0]}{SEP}win_rate_difference{SEP}{pair[1]}{SEP}{human}") is None),
+                            None)
+            reason = (win_reason(human, *bad_pair) if bad_pair
+                      else "H - S is zero on the human-present pool")
+        seen: set[str] = set()
         results.append(result(
             f"E{SEP}recovery{SEP}H", "E", contrast_arm="H", metric="recovery", unit="arm",
-            basis="(E - S) / (H - S) on the human-present pool; " + win_basis, status="all_started",
-            stratum="test_pool=human_present", w=role_w, pool=in_pool("human_present", "E", "S", "H"),
-            reason=(f"no evaluation games for arm(s): {', '.join(gone)}" if gone
-                    else "E - S or H - S is missing on the human-present pool, or H - S is zero"),
-            components=win_components("human_present", "E", "S", "H"),
+            basis="(E - S) / (H - S) on the human-present pool; each difference on " + win_basis,
+            status="all_started", stratum="test_pool=human_present", w=role_w,
+            pool=[u for pair in (("E", "S"), ("H", "S")) for u in pair_units(human, *pair)
+                  if not (u.game_id in seen or seen.add(u.game_id))],
+            reason=reason,
+            components={f"{a}|{x}-{y}": c for x, y in (("E", "S"), ("H", "S"))
+                        for a, c in win_components(human, x, y).items()},
+            notes=[n for pair in (("E", "S"), ("H", "S")) for n in pair_notes(human, *pair)],
         ))
         for name in COORDINATION_METRICS:
             d = m.METRIC_BY_NAME[name]
@@ -1122,8 +1295,10 @@ def analyze(
                 unit=d.analysis_unit, basis=d.denominator_basis, status=d.completion_status, stratum=POOLED,
                 w={"per_eligible_event": 1.0}, pool=in_pool(None, "H", "S"),
                 reason=(f"no evaluation games for arm(s): {', '.join(gone)}" if gone
-                        else f"no eligible events in H or in S: {d.denominator_basis}"),
+                        else f"no eligible events in H or in S: {d.denominator_basis}")
+                       + ("; " + PLAN_ANNOTATION_NOTE if name in EXTERNAL_ANNOTATION_METRICS else ""),
                 components={a: events(a, d) for a in ("H", "S")},
+                notes=[PLAN_ANNOTATION_NOTE] if name in EXTERNAL_ANNOTATION_METRICS else [],
             ))
         d = m.METRIC_BY_NAME["unsupported_repetition_rate"]
         gone = missing("E", "S", "H", tag=REPLAY)
@@ -1142,7 +1317,8 @@ def analyze(
         ArmSummary(
             arm=arm, arm_kind=kind_of[arm], phase=tag,
             n_runs=len({u.run_key for u in pool}), n_started=len(pool),
-            n_completed=sum(u.completed for u in pool), n_with_trace=sum(u.has_trace for u in pool),
+            n_completed=sum(u.completed for u in pool), n_interrupted=sum(u.interrupted for u in pool),
+            n_with_trace=sum(u.has_trace for u in pool),
             strata={s: sum(u.stratum == s for u in pool) for s in sorted({u.stratum for u in pool})},
         )
         for arm in arms for tag in (EVAL, LAST_OPT, REPLAY)
@@ -1429,6 +1605,9 @@ def balanced_illustrative(
 ) -> IllustrativeAnalysis:
     """Draw ``per_cell`` completed games per (arm, matching stratum, win/loss) cell.
 
+    Interrupted games are not completed games: they are never drawn, in particular not as
+    loss examples, although they count as not won in the per-started-game rates.
+
     A cell with fewer than ``per_cell`` games is reported ``unavailable`` and left empty:
     it is never topped up with repeated games or with games from another cell. Metrics
     are descriptive of the selected games, carry no interval, and the team-win rate is
@@ -1436,7 +1615,7 @@ def balanced_illustrative(
     """
     if per_cell < 1:
         raise ValueError("per_cell must be >= 1")
-    pool = [u for u in units if u.phase is phase and u.completed and u.unit_kind == "game"]
+    pool = [u for u in units if u.phase is phase and u.completed and not u.interrupted and u.unit_kind == "game"]
     if len({u.origin for u in pool}) > 1:
         raise MixedOriginError("fresh and archived records must be analysed separately")
     if len({u.game_id for u in pool}) != len(pool):

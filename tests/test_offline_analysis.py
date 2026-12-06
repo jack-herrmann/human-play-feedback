@@ -258,6 +258,12 @@ def fresh_pool():
     return outcomes
 
 
+def slotted(units):
+    """Give legacy units (no test pool, no named focal seat) one evaluation slot per seed."""
+    return [u.model_copy(update={"evaluation_slot_key": f"slot-s{u.seed}", "match_key": f"slot-s{u.seed}"})
+            for u in units]
+
+
 def by(report, metric, arm, contrast_arm=None):
     (found,) = [r for r in report.results if (r.metric, r.arm, r.contrast_arm) == (metric, arm, contrast_arm)]
     return found
@@ -291,11 +297,16 @@ def test_units_runs_strata_and_started_denominator():
 
 
 def test_contrast_recovery_retention_and_single_run_label():
-    report = an.analyze(an.build_units(fresh_pool()), n_replicates=300)
+    # without an evaluation slot there is no pair, however well the strata agree
+    unpaired = by(an.analyze(an.build_units(fresh_pool()), n_replicates=20),
+                  "diagnostic_team_win_rate_difference", "S", "baseline")
+    assert unpaired.not_estimable and unpaired.reason == an.NO_COMMON_SLOT and unpaired.n_games == 0
+    report = an.analyze(slotted(an.build_units(fresh_pool())), n_replicates=300)
     assert report.bootstrap.seed == 20261203 and report.origin == "fresh"
+    assert report.bootstrap.contrast_pairing == "games on evaluation_slot_key values common to both arms"
     diff = by(report, "diagnostic_team_win_rate_difference", "S", "baseline")
     assert diff.estimate == pytest.approx(0.5 - 0.25)
-    assert diff.weights == {"role=crewmate|seats=0+1|humans=0": 1.0} and diff.n_games == 12
+    assert diff.weights == {"role=crewmate|seats=0+1|humans=0": 1.0} and diff.n_games == 12 and diff.notes == []
     assert diff.matching_stratum.startswith("matched: role=crewmate")
     assert diff.ci.method == "matched_game_bootstrap_percentile_single_run"   # baseline has one run
     recovery = by(report, "diagnostic_baseline_recovery_ratio", "S", "H")
@@ -307,7 +318,7 @@ def test_contrast_recovery_retention_and_single_run_label():
 
     opt = [outcome(f"opt-S-run00-r{i}-g{g}", "S", g < 2 + i, seed=g, phase="optimization", iteration=i)
            for i in range(2) for g in range(4)]                 # final iteration: 3 wins of 4
-    report = an.analyze(an.build_units(fresh_pool() + opt), n_replicates=100)
+    report = an.analyze(slotted(an.build_units(fresh_pool() + opt)), n_replicates=100)
     assert by(report, "diagnostic_retention_ratio", "S").estimate == pytest.approx(0.5 / 0.75)
 
     no_reference = [o for o in fresh_pool() if o.condition != "H"]
@@ -325,13 +336,29 @@ def test_contrast_uses_only_strata_present_in_both_arms():
         outcome("eval-S-run00-g2", "S", False, 3, seats=seats({0})),      # stratum only in S
         outcome("eval-baseline-g0", "baseline", False, 1), outcome("eval-baseline-g1", "baseline", True, 2),
     ]
-    diff = by(an.analyze(an.build_units(outcomes), n_replicates=50), "diagnostic_team_win_rate_difference", "S", "baseline")
+    def diff_of(records):
+        return by(an.analyze(slotted(an.build_units(records)), n_replicates=50),
+                  "diagnostic_team_win_rate_difference", "S", "baseline")
+
+    diff = diff_of(outcomes)
     assert diff.estimate == pytest.approx(1.0 - 0.5) and diff.n_games == 4
-    assert diff.notes == ["strata without a match, excluded: ['role=crewmate|seats=0|humans=0']"]
-    disjoint = [outcomes[2], outcomes[3]]
-    diff = by(an.analyze(an.build_units(disjoint), n_replicates=50), "diagnostic_team_win_rate_difference", "S", "baseline")
-    assert diff.not_estimable and diff.reason == "no role/seat/human-count stratum is present in both arms"
-    assert diff.weights == {}
+    assert diff.notes == ["strata without a match, excluded: ['role=crewmate|seats=0|humans=0']",
+                          "games not on an evaluation slot common to both arms, excluded: 1 of 5"]
+    diff = diff_of([outcomes[2], outcomes[3]])
+    assert diff.not_estimable and diff.reason == an.NO_COMMON_SLOT and diff.weights == {}
+    # the same stratum in both arms on different slots is not a pair
+    same_stratum = [outcome("eval-S-run00-g0", "S", True, 1), outcome("eval-baseline-g0", "baseline", False, 2)]
+    diff = diff_of(same_stratum)
+    assert diff.not_estimable and diff.reason == an.NO_COMMON_SLOT and diff.n_games == 0
+    # a common slot whose games sit in different strata is no matched stratum either
+    diff = diff_of([outcomes[2], outcome("eval-baseline-g0", "baseline", False, 3)])
+    assert diff.not_estimable and "share no role/seat/human-count stratum" in diff.reason
+    # only the games on common slots enter: S wins the unshared slot, and it does not count
+    partial = [outcome("eval-S-run00-g0", "S", False, 1), outcome("eval-S-run00-g1", "S", True, 9),
+               outcome("eval-baseline-g0", "baseline", False, 1), outcome("eval-baseline-g1", "baseline", True, 8)]
+    diff = diff_of(partial)
+    assert diff.estimate == 0.0 and diff.n_games == 2
+    assert diff.notes == ["games not on an evaluation slot common to both arms, excluded: 2 of 4"]
 
 
 def test_archived_records_are_never_training_lineages():
@@ -651,12 +678,15 @@ def test_replay_point_carries_context_and_variants():
 
 def gunit(game_id, arm, counts, *, pool=None, role="hidden", run=0, seed=0, kind="game", seats=(0,)):
     humans = 1 if pool == "human_present" else 0
+    # every arm plays the slot of its (pool, role, seed)
+    slot = f"slot-{pool}-s{seed}-{role}" if kind == "game" and pool is not None else None
     return an.GameUnit(
         game_id=game_id, arm=arm, arm_kind="training_lineage", origin="fresh", recorded_condition=arm,
         phase="evaluation", iteration=None, run_key=f"{arm}:run{run:02d}", seed=seed, completed=kind == "game",
         has_trace=kind != "game", focal_team=role, focal_role=role, focal_seats=seats, n_human_seats=humans,
         stratum=an.stratum_label(role, seats, humans), counts=counts, role_class=role, test_pool=pool,
-        unit_kind=kind, match_key=f"replay:{game_id}" if kind != "game" else f"evaluation:{seed}",
+        unit_kind=kind, match_key=f"replay:{game_id}" if kind != "game" else slot or f"evaluation:{seed}",
+        evaluation_slot_key=slot,
     )
 
 
@@ -703,6 +733,8 @@ def test_reported_win_rate_contrasts_interaction_and_recovery():
     assert human.weights == m.ROLE_WEIGHTS and human.n_games == 4000 and human.n_runs == 4
     assert human.component_counts == {"H": {"eligible": 2000, "success": 1036},
                                       "S": {"eligible": 2000, "success": 928}}
+    assert human.matching_stratum == "test_pool=human_present; common evaluation slots: hidden=1000, majority=1000"
+    assert human.notes == [] and "common to both arms" in human.denominator_basis
     assert win("win_rate_difference", "E", "S", "human_present").estimate == pytest.approx(0.027)
     assert win("win_rate_difference", "H", "E", "human_present").estimate == pytest.approx(0.027)
     interaction = by(report, "win_rate_interaction", "H", "S")

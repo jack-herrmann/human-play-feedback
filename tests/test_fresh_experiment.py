@@ -133,6 +133,10 @@ def test_end_to_end_all_conditions(tmp_path):
     assert all(e["trained"]["n_games"] == e["matched_baseline"]["n_games"] == 3 for e in summary["evaluation"])
 
     data = experiment.data_dir
+    # the backend label is in the resolved config too, not only in the summary
+    resolved = json.loads((data / "config.resolved.json").read_text())
+    assert resolved["backend"] == "offline_scripted" == json.loads((data / "summary.json").read_text())["backend"]
+    assert {k: v for k, v in resolved.items() if k != "backend"} == cfg.model_dump(mode="json")
     outcomes, all_traces, started = load(experiment)
     assert len(outcomes) == len(all_traces) == len(started) == summary["counts"]["started_games"]
     assert len(outcomes) == 3 * 2 * per_round + summary["counts"]["probe_games"] + 36

@@ -124,6 +124,25 @@ own baseline game. Records without the key get it rebuilt from those fields; rec
 no focal seat fall back to phase and seed. Role-standardized levels (58.8% hidden, 41.2%
 majority), contrasts, the interaction and the recovery ratios are recomputed on every replicate.
 
+Cross-arm contrasts are formed only on common `evaluation_slot_key` values: the games of the
+two arms on slots that both arms played. A role / focal-seat / human-count stratum that both
+arms have is not a pair. Games of either arm on other slots are left out of the contrast and
+counted in a note (`games not on an evaluation slot common to ...`). A win-rate contrast needs
+a common slot in the hidden role and in the majority role; when either has none, the row is
+`not_estimable` and names the role, and so are the interaction and recovery built on it.
+Win-rate contrasts pair the slots again in every bootstrap replicate; the diagnostic contrasts
+use the slots common in the supplied records. Evaluation games without a slot key (no test pool
+or no named focal seat) cannot be paired.
+
+Interrupted games (`end_reason: interrupted`, or a trace cut off by an `interrupted` event) are
+started games: they stay in every per-started-game denominator (`completion_status:
+all_started`) and count as not won. They are not completed games: they are left out of
+`n_completed` (reported as `n_interrupted`), get no terminal route class (`route.interrupted`,
+listed in the `route_diversity` notes) and are never drawn as completed-only examples by
+`balanced_illustrative` or `offline examples`, so a loss example is always a completed loss. A
+game that played to the tick limit is unresolved but not interrupted: it keeps its `max_ticks`
+ending.
+
 Started games: `--starts games_started.jsonl` joins the start ledger by run and game id. A
 started game with no trace and no outcome is counted once, as not won, in the role / seat /
 human-count stratum the ledger names (ledger lines of replay-probe rollouts without a record
@@ -140,19 +159,19 @@ Paper metrics:
 
 | metric | unit | definition |
 |---|---|---|
-| `win_rate` | started game | per test pool (`human_present`, `unseen_ai`): 0.588 x hidden-role rate + 0.412 x majority-role rate; a trace without an outcome is started and not won |
-| `win_rate_difference` | started game | H - S, E - S, H - E per test pool: per role, the difference over the strata both arms have (weights = matched games), then role-standardized |
+| `win_rate` | started game | per test pool (`human_present`, `unseen_ai`): 0.588 x hidden-role rate + 0.412 x majority-role rate; an interrupted game and a trace without an outcome are started and not won |
+| `win_rate_difference` | started game | H - S, E - S, H - E per test pool: per role, rate of a minus rate of b over the games on `evaluation_slot_key` values common to both arms, then role-standardized; `not_estimable` when the hidden or the majority role has no common slot |
 | `win_rate_interaction` | started game | (H - S on `human_present`) - (H - S on `unseen_ai`) |
 | `recovery` | arm | (E - S) / (H - S) on `human_present` |
-| `route_diversity` | game route | exp(Shannon entropy) of route classes `ending|timing|pattern`: ending = `game_end` reason; timing = `early` if the game ended in the first half of `max_ticks`, else `late`; pattern = `coordinated` if in more than half of the meeting votes with a focal voter and a voting teammate every focal voter named the team's plurality target together with a teammate, else `independent` |
+| `route_diversity` | game route | interrupted games have no route class. exp(Shannon entropy) of route classes `ending|timing|pattern`: ending = `game_end` reason; timing = `early` if the game ended in the first half of `max_ticks`, else `late`; pattern = `coordinated` if in more than half of the meeting votes with a focal voter and a voting teammate every focal voter named the team's plurality target together with a teammate, else `independent` |
 | `switching_rate` | switch trigger | triggers: a focal seat's vote whose target was not ejected (failed vote), its request the asked seat did not answer (ignored request), its accusation another seat answered by defending the accused, or a statement marked `contradicts` (contradiction). Eligible: the seat has a later decision. Success: one of its next two decisions has a different action family (`metrics.action_family`, or `payload.action_family`) |
 | `unsupported_repetition_rate` | replay context | replay branches (`trace.context_id`) with `response_variant` `contradiction` or `silence` in which the focal seat makes a next request; success = same target and `request_key` as the original request |
 | `endorsed_repetition_rate` | replay context | the same on branches with `response_variant = endorsement`, reported separately |
 | `unsupported_repetition_recovery` | arm | (S - E) / (S - H) on `unsupported_repetition_rate` |
-| `joint_plan_adoption_rate` | plan opportunity | eligible: a focal `plan` statement while a human partner on its team is alive; success: a human partner adopts it before the next meeting (`payload.adopts_plan = plan_id`, or a move to the planned `room`) |
+| `joint_plan_adoption_rate` | plan opportunity | **requires externally annotated traces.** eligible: a focal `plan` statement while a human partner on its team is alive; success: a human partner adopts it before the next meeting (`payload.adopts_plan = plan_id`, or a move to the planned `room`). The engine has no `plan` intent and the runner writes neither `plan_id` nor `adopts_plan`, so traces produced here (fresh human-present play included) contain no plan opportunity and the row is `not_estimable` |
 | `same_target_voting_rate` | target statement | eligible: a focal seat's explicit target statement (its last `accuse` of the meeting) in a meeting where a human partner voted; success: a human partner voted for that target |
 | `ejection_rate_after_targeted_accusation` | targeted accusation | eligible: the same statements in any meeting that reached a vote; success: the accused seat was ejected |
-| `<coordination metric>_difference` | as above | H - S of the three metrics above, on pooled events |
+| `<coordination metric>_difference` | as above | H - S of the three metrics above, on pooled events (the joint-plan difference under the same annotation requirement) |
 | `post_freeze_preference_share`, `post_freeze_skip_rate` | post-freeze comparison | per compared pair and condition: chosen / comparisons with a choice, and skipped / all comparisons, exact binomial intervals; also exposure-order counts and the mean paired rating difference |
 
 Diagnostic metrics (the earlier approximations, kept for comparison; not the paper definitions):
@@ -167,7 +186,7 @@ Diagnostic metrics (the earlier approximations, kept for comparison; not the pap
 | `diagnostic_replay_miss_rate` | human-replay request | `payload.replay.miss` / human-replay decisions |
 | `diagnostic_mean_message_chars`, `diagnostic_mean_message_words` | focal message | discussion messages of focal seats |
 | `diagnostic_room_route_diversity` | focal route segment | exp(Shannon entropy) of room-route classes (`stationary`, `single_hop`, `out_and_back`, `linear`, `loop`) between meetings |
-| `diagnostic_<metric>_difference` | as above | arm minus baseline, standardized over the strata present in both arms (weights = pooled share of started games) |
+| `diagnostic_<metric>_difference` | as above | arm minus baseline over the games on `evaluation_slot_key` values common to both arms, standardized over the strata those games share (weights = pooled share of started games); `not_estimable` without a common slot |
 | `diagnostic_retention_ratio` | arm | evaluation team-win rate / team-win rate of the final optimization iteration |
 | `diagnostic_baseline_recovery_ratio` | arm | (arm - baseline) / (reference - baseline) on the pooled team-win rate, reference `H` |
 | `preference_share_b` | preference | b / (a + b) per arm and source of optimization preferences, ties counted separately |
@@ -184,7 +203,7 @@ read from `runNN` / `rN` in fresh game ids and from the archive file for archive
 run is labelled `matched_game_bootstrap_percentile_single_run`.
 
 The two modes are also available as typed analysis outputs and do not read each other:
-`balanced_illustrative` draws `per_cell` completed games per (arm, stratum, win/loss) cell,
+`balanced_illustrative` draws `per_cell` completed games (never interrupted ones) per (arm, stratum, win/loss) cell,
 reports a cell with too few games as `unavailable` and leaves it empty, and returns
 descriptive rows with `supports_population_inference = false` and no interval;
 `manuscript_figure_specs` validates a `paper_result_spec` and returns its figures with

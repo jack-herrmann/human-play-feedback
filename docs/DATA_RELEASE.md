@@ -65,6 +65,16 @@ paths.
 `ai_trace` exports:
 
 - only allowlisted keys at the top level, per seat and per event;
+- the release manifest is required (`--manifest`, default `release/data_release_manifest.yaml`):
+  `entry_id` must be an entry of it with `release_form: full_trace` that is not `ineligible` or
+  `withheld`; `source_collection`, `source_condition`, `phase`, `pool` and
+  `archive_ref.archive_id` must equal the entry's; `archive_ref.relative_path` must be one of the
+  entry's source files or a file below its run or games directory; a `sha256` recorded in the
+  manifest must match. Called without a manifest, the checker returns `manifest_not_checked`
+  and approves nothing;
+- `seats` must list every seat with its seat number and an explicit `controller: llm`. A
+  missing seat list, a seat without a controller (`seat_controller_missing`) or an event of an
+  undeclared seat (`event_seat_not_declared`) refuses the record: a controller is never assumed;
 - `pool` must be `AI_only`, `phase` `archived_example`, `paper_condition` null, and
   `source_condition` must belong to `source_collection`;
 - any sign of a human (a `human` controller, a `human_action` event, `condition: H`, an
@@ -72,7 +82,10 @@ paths.
 - identifier keys (`annotator_id`, `user_id`, `email`, `name`, `ip`, `session_id`, ...) are
   refused anywhere, and all strings are scanned for emails, IP addresses, phone numbers,
   URLs, home-directory paths and UUIDs;
-- `archive_ref.relative_path` must be relative to the archive root.
+- `archive_ref.relative_path` must be relative to the archive root, and it is scanned for
+  identifiers like every other string: emails, IP addresses, phone numbers, URLs, UUIDs,
+  home directories (`Users/<name>`, `home/<name>`, with or without a leading slash) and
+  identifier keys used as a path segment (`user_id=...`, `session_id/...`).
 
 `human_aggregate` exports:
 

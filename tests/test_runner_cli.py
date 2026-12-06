@@ -124,6 +124,7 @@ def test_run_fresh_delegates_to_the_experiment_runner(repo, tmp_path, capsys, mo
     assert summary["status"] == "complete" and summary["backend"] != "openrouter"
     run_dir = tmp_path / "data" / "fresh" / summary["run_id"]
     assert (run_dir / "summary.json").is_file()
+    assert json.loads((run_dir / "config.resolved.json").read_text())["backend"] == "offline_scripted"
     # it is the real runner: 14 games, each logged at its start, one focal seat each
     started = [json.loads(line) for line in (run_dir / "games_started.jsonl").read_text().splitlines()]
     assert len(started) == summary["counts"]["started_games"] == 14

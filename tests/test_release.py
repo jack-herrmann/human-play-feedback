@@ -135,6 +135,10 @@ def test_probe_counts_transcripts_and_never_modifies_the_archive(manifest, tmp_p
     assert plan.entries[0].observed_count == 275
 
 
+GAME_REL = ".aside/u/0/research/amog-research-kb/97_explorer_agents/build/accept/games/luna-CC-s401"
+SMOKE_REL = "amonggpt-experiments/si-lab/runs/N2-smoke/n2-terra-smoke8k-opp-s5299"
+
+
 def ai_trace():
     return {
         "export_kind": "ai_trace",
@@ -144,7 +148,8 @@ def ai_trace():
         "phase": "archived_example",
         "pool": "AI_only",
         "paper_condition": None,
-        "archive_ref": {"archive_id": "arch", "relative_path": "build/accept/games/x/t.jsonl.gz", "sha256": None},
+        "archive_ref": {"archive_id": "project-archive-migration-2026-12-04",
+                        "relative_path": GAME_REL + "/live-mind-401-mvz9r05v.jsonl.gz", "sha256": None},
         "seats": [{"seat": 0, "role": "crewmate", "controller": "llm", "model_label": "synthetic"}],
         "events": [{"index": 0, "round": 1, "phase": "discussion", "kind": "action", "seat": 0, "content": "I was in the lab."}],
     }
@@ -154,13 +159,13 @@ def codes(violations):
     return {v.code for v in violations}
 
 
-def test_ai_trace_export_allowlist():
-    assert privacy.check_export(ai_trace(), "ai_trace") == []
+def test_ai_trace_export_allowlist(manifest):
+    assert privacy.check_export(ai_trace(), "ai_trace", manifest) == []
 
     def broken(**changes):
         record = ai_trace()
         record.update(changes)
-        return codes(privacy.check_export(record, "ai_trace"))
+        return codes(privacy.check_export(record, "ai_trace", manifest))
 
     assert "pool_not_ai_only" in broken(pool="human_present")
     assert "relabelled_as_paper_condition" in broken(paper_condition="S")
@@ -170,12 +175,12 @@ def test_ai_trace_export_allowlist():
     assert "key_not_allowlisted" in broken(operator_notes="x")
     assert "human_trace_export_forbidden" in broken(condition="H")
     assert "archive_ref_not_relative" in broken(archive_ref={"archive_id": "a", "relative_path": "/Volumes/x"})
-    assert "missing_field" in codes(privacy.check_export({"export_kind": "ai_trace"}, "ai_trace"))
+    assert "missing_field" in codes(privacy.check_export({"export_kind": "ai_trace"}, "ai_trace", manifest))
 
     def with_event(**changes):
         record = ai_trace()
         record["events"][0].update(changes)
-        return codes(privacy.check_export(record, "ai_trace"))
+        return codes(privacy.check_export(record, "ai_trace", manifest))
 
     assert "human_trace_export_forbidden" in with_event(kind="human_action")
     assert "identifier_pattern_email" in with_event(content="write to someone@example.org")
@@ -184,7 +189,97 @@ def test_ai_trace_export_allowlist():
     assert "key_not_allowlisted" in with_event(annotator_id="anon-1")
     record = ai_trace()
     record["seats"][0]["controller"] = "human"
-    assert {"pool_not_ai_only", "human_trace_export_forbidden"} <= codes(privacy.check_export(record, "ai_trace"))
+    assert {"pool_not_ai_only", "human_trace_export_forbidden"} <= codes(
+        privacy.check_export(record, "ai_trace", manifest))
+
+
+def test_ai_trace_needs_an_explicit_controller_for_every_seat(manifest):
+    def check(mutate):
+        record = ai_trace()
+        mutate(record)
+        return codes(privacy.check_export(record, "ai_trace", manifest))
+
+    # a seat without a controller is not read as a model seat
+    assert check(lambda r: r["seats"][0].pop("controller")) == {"seat_controller_missing"}
+    assert check(lambda r: r["seats"][0].update(controller=None)) == {"pool_not_ai_only"}
+    assert check(lambda r: r["seats"][0].update(controller="LLM")) == {"pool_not_ai_only"}
+    # no seat list at all: nothing shows the game was AI-only
+    assert "seat_controllers_missing" in check(lambda r: r.pop("seats"))
+    assert "seat_controllers_missing" in check(lambda r: r.update(seats=[]))
+    assert "seat_controllers_missing" in check(lambda r: r.update(seats=None))
+    # an event of a seat that was never declared has no controller either
+    assert check(lambda r: r["events"][0].update(seat=1)) == {"event_seat_not_declared"}
+    assert check(lambda r: r["seats"][0].pop("seat")) == {"seat_number_missing", "event_seat_not_declared"}
+    assert "duplicate_seat" in check(lambda r: r["seats"].append(dict(r["seats"][0])))
+    two = lambda r: (r["seats"].append({"seat": 1, "role": "impostor", "controller": "llm"}),
+                     r["events"][0].update(seat=1))
+    assert check(two) == set()
+    assert check(lambda r: r["events"][0].update(seat=None)) == set()       # system events name no seat
+
+
+def test_ai_trace_entry_id_is_verified_against_the_release_manifest(manifest, repo):
+    def check(**changes):
+        record = ai_trace()
+        record.update(changes)
+        return codes(privacy.check_export(record, "ai_trace", manifest))
+
+    def ref(path, archive_id="project-archive-migration-2026-12-04", sha256=None):
+        return {"archive_id": archive_id, "relative_path": path, "sha256": sha256}
+
+    # no manifest, no approval: the same record that passes above is refused
+    assert codes(privacy.check_export(ai_trace(), "ai_trace")) == {"manifest_not_checked"}
+    assert codes(privacy.check_ai_trace_export(ai_trace())) == {"manifest_not_checked"}
+    assert check(entry_id="explorer-acceptance-made-up") == {"entry_not_in_manifest"}
+    assert check(entry_id=7) == {"entry_not_in_manifest"}
+    # the 276-game collection is released as compressed summaries, never as full traces
+    assert "entry_not_full_trace" in check(
+        entry_id="explorer-acceptance-completed-games",
+        archive_ref=ref(GAME_REL.rsplit("/", 1)[0] + "/other-game/t.jsonl.gz"))
+    # a real entry_id cannot carry another entry's labels or files
+    smoke = "live-runner-smoke-n2-terra-smoke8k-opp-s5299"
+    assert check(entry_id=smoke) == {"entry_mismatch", "archive_ref_not_in_entry"}
+    assert check(entry_id=smoke, source_collection="live_runner_smoke",
+                 source_condition="ai_only_live_runner_smoke",
+                 archive_ref=ref(SMOKE_REL + "/game.jsonl")) == set()        # a file below the run directory
+    assert check(archive_ref=ref(GAME_REL + "/measure.json")) == set()       # a listed companion file
+    assert check(archive_ref=ref(GAME_REL + "/other.jsonl.gz")) == {"archive_ref_not_in_entry"}
+    assert check(archive_ref=ref(GAME_REL)) == {"archive_ref_not_in_entry"}
+    assert check(archive_ref=ref(SMOKE_REL + "-copy/game.jsonl")) == {"archive_ref_not_in_entry"}
+    assert check(archive_ref=ref(GAME_REL + "/measure.json", archive_id="another-archive")) == {"entry_mismatch"}
+
+    data = yaml.safe_load((repo / MANIFEST).read_text())
+    data["entries"][1].update(eligibility="ineligible", release_status="withheld")
+    data["entries"][1]["source_paths"][0]["sha256"] = "b" * 64
+    changed = ReleaseManifest.model_validate(data)
+    found = privacy.check_export(ai_trace(), "ai_trace", changed)
+    assert {(v.code, v.where) for v in found} == {("entry_not_releasable", "entry_id"),
+                                                  ("entry_mismatch", "archive_ref.sha256")}
+
+
+def test_ai_trace_archive_path_is_scanned_for_identifiers(manifest):
+    def check(tail):
+        record = ai_trace()
+        record["entry_id"] = "live-runner-smoke-n2-terra-smoke8k-opp-s5299"
+        record["source_collection"], record["source_condition"] = "live_runner_smoke", "ai_only_live_runner_smoke"
+        record["archive_ref"]["relative_path"] = f"{SMOKE_REL}/{tail}"
+        return {(v.code, v.where) for v in privacy.check_export(record, "ai_trace", manifest)}
+
+    where = "archive_ref.relative_path"
+    assert check("game.jsonl") == set()
+    assert check("someone@example.org/game.jsonl") == {("identifier_pattern_email", where)}
+    assert check("192.0.2.7/game.jsonl") == {("identifier_pattern_ipv4", where)}
+    assert check("123e4567-e89b-12d3-a456-426614174000.jsonl") == {("identifier_pattern_uuid", where)}
+    # a relative path has no leading slash; the home directory is still found
+    assert check("Users/someone/game.jsonl") == {("identifier_pattern_home_path", where)}
+    assert check("backup/home/someone/game.jsonl") == {("identifier_pattern_home_path", where)}
+    assert check("user_id=4411/game.jsonl") == {("identifier_key", where)}
+    assert check("session_id/4411.jsonl") == {("identifier_key", where)}
+    assert ("archive_ref_not_relative", where) in check("..\\elsewhere\\game.jsonl")
+    record = ai_trace()
+    record["archive_ref"]["archive_id"] = "someone@example.org"
+    assert ("identifier_pattern_email", "archive_ref.archive_id") in {
+        (v.code, v.where) for v in privacy.check_export(record, "ai_trace", manifest)}
+    assert privacy.scan_archive_path(GAME_REL + "/live-mind-401-mvz9r05v.jsonl.gz") == []
 
 
 def aggregate(**changes):
@@ -216,6 +311,7 @@ def test_human_aggregate_has_no_free_text_or_identifiers():
     human_trace = {**ai_trace(), "condition": "H"}
     assert privacy.check_export(human_trace, "human_aggregate") != []
     assert "human_trace_export_forbidden" in codes(privacy.check_export(human_trace, "ai_trace"))
+    assert privacy.check_export(aggregate(), "human_aggregate", None) == []          # aggregates need no manifest
     for name, field in HumanAggregate.model_fields.items():
         assert field.annotation is not str, f"{name} would accept free text"
 
@@ -269,5 +365,20 @@ def test_release_cli(repo, tmp_path, capsys, monkeypatch):
     assert main(["release", "check-export", "--kind", "human_aggregate", str(bad)]) == 1
     trace = tmp_path / "trace.json"
     trace.write_text(json.dumps(ai_trace()))
-    assert main(["release", "check-export", "--kind", "ai_trace", str(trace)]) == 0
+    assert main(["release", "check-export", "--kind", "ai_trace", str(trace)]) == 0       # default manifest
+    assert main(["release", "check-export", "--kind", "ai_trace", "--manifest", str(repo / MANIFEST), str(trace)]) == 0
+    capsys.readouterr()
+    for name, change in (("no-controller", lambda r: r["seats"][0].pop("controller")),
+                         ("unknown-entry", lambda r: r.update(entry_id="not-in-the-manifest")),
+                         ("path", lambda r: r["archive_ref"].update(relative_path=GAME_REL + "/Users/someone/t.jsonl"))):
+        record = ai_trace()
+        change(record)
+        refused = tmp_path / f"{name}.json"
+        refused.write_text(json.dumps(record))
+        assert main(["release", "check-export", "--kind", "ai_trace", str(refused)]) == 1
+        assert "do not release" in capsys.readouterr().err
+    other = yaml.safe_load((repo / MANIFEST).read_text())
+    other["entries"] = [e for e in other["entries"] if e["entry_id"] != ai_trace()["entry_id"]]
+    (tmp_path / "other.yaml").write_text(yaml.safe_dump(other))
+    assert main(["release", "check-export", "--kind", "ai_trace", "--manifest", str(tmp_path / "other.yaml"), str(trace)]) == 1
     assert main(["release", "check-export", "--kind", "human_aggregate", str(trace)]) == 1

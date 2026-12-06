@@ -86,7 +86,8 @@ Same runner as a live run, with a scripted stand-in instead of a model. `--out` 
 outside the repository; the command is refused otherwise. Progress lines, then a JSON summary
 on stdout with `"status": "complete"`, `"backend": "offline_scripted"` and counts of 6
 optimization games, 4 probe games and 4 evaluation games (14 started games, about 700
-scripted calls). Files:
+scripted calls). The same `"backend": "offline_scripted"` label is written into
+`config.resolved.json`, next to the resolved config, as well as into `summary.json`. Files:
 
 ```text
 /tmp/hp-offline/data/fresh/offline-<UTC stamp>-<config hash>/
@@ -103,6 +104,9 @@ hyphenated (`unseen-ai`, `human-present`) and the run index zero-padded; traces 
 names. A smoke run therefore always has `outcomes/eval-unseen-ai-S-run00.jsonl`.
 
 These are pipeline-check outputs. Scripted replies are hash-derived, not model behaviour.
+Nothing in this output, or in an analysis or example set computed from it (section 6),
+establishes or estimates any effect of the full study: it shows that the files are written
+and validate, nothing more.
 
 ## 4. Live smoke test (requires `OPENROUTER_API_KEY`)
 
@@ -119,7 +123,8 @@ the `unseen_ai` pool. The two must be different models.
 14 games (conditions S and E, no human seats), about 700 model calls expected, hard cap
 3,000; a few minutes; about $0.10 on `openai/gpt-4o-mini` (estimate, see README "Expected
 runtime and cost"). Writes the same file set as section 3 under `data/fresh/<run_id>/` and
-`traces/fresh/<run_id>/` in the repository, with `"backend": "openrouter"`. `<run_id>` is
+`traces/fresh/<run_id>/` in the repository, with `"backend": "openrouter"` in `summary.json`
+and `config.resolved.json`. `<run_id>` is
 `<UTC stamp>-<first 8 hex of the config hash>` and is printed in the summary. Each
 `llm_call` trace event records the requested model, served model, provider, response id,
 tokens, latency and request seed.
@@ -177,6 +182,7 @@ humanplay offline analyze \
   --outcomes data/fresh/$RUN/outcomes/eval-*.jsonl \
   --traces   traces/fresh/$RUN/eval-*.jsonl \
   --preferences data/fresh/$RUN/preferences/*.jsonl \
+  --starts data/fresh/$RUN/games_started.jsonl \
   --out data/derived/fresh/$RUN-analysis.json
 
 humanplay offline examples \
@@ -188,23 +194,40 @@ humanplay offline examples \
 | command | reads | writes | prints |
 |---|---|---|---|
 | `validate records` | one record file | nothing | `ok  N game_outcome record(s) in ...` |
-| `offline analyze` | outcomes, traces, preferences of one origin | one JSON: metric rows with `estimate`, `ci`, `analysis_unit`, `denominator_basis`, or `not_estimable` with a reason | `wrote ...: mode=analysis, N results, M not estimable` |
+| `offline analyze` | outcomes, traces, preferences and the start ledger of one origin | one JSON: metric rows with `estimate`, `ci`, `analysis_unit`, `denominator_basis`, or `not_estimable` with a reason | `wrote ...: mode=analysis, N results, M not estimable` |
 | `offline examples` | outcomes with condition H / S / E / baseline | one `example_set` JSON, `inference_scope: illustrative_only` | number of examples and cells, the disclaimer and the scope note |
+
+Always pass `--starts data/fresh/$RUN/games_started.jsonl`. The start ledger has one line per
+game, written before its first move; with it, a game that was started and then interrupted
+before any trace or outcome was written stays in the denominator, counted once as not won.
+Without it such a game is invisible to the analysis and drops out of the denominator.
+
+The example set and the analysis of an offline dry run (section 3) or a smoke run (section 4)
+are pipeline checks. `offline examples` output is `illustrative_only` and carries no rates,
+and neither file establishes any effect of the full study.
 
 `offline analyze` implements every paper metric (list: [ARCHITECTURE.md](ARCHITECTURE.md),
 section 5). What a given set of records supports:
 
 | records supplied | estimable | `not_estimable` |
 |---|---|---|
-| S and E, `unseen_ai` only (smoke run, S/E-only variant) | `win_rate` and E - S `win_rate_difference` in `unseen_ai`, `route_diversity`, `switching_rate`, `ejection_rate_after_targeted_accusation`, optimization-preference share, `diagnostic_` rows | everything in `human_present`, every contrast with H, `win_rate_interaction`, `recovery`, `joint_plan_adoption_rate`, `same_target_voting_rate` |
-| plus condition H and `human_present` (needs live human input or archived human decisions) | all of the above | none of the above |
+| smoke run (section 3 or 4): S and E, `unseen_ai` only, one trained game per condition | `route_diversity` and `diagnostic_` rows; `switching_rate` and `ejection_rate_after_targeted_accusation` only when the game has an eligible event; optimization-preference share | `win_rate` and the E - S `win_rate_difference`, in `unseen_ai` too: one focal role and one slot are present, and both need the hidden and the majority focal role (`win_rate`: `no games with focal role(s) ...`; the difference: no `evaluation_slot_key` common to E and S for the missing role). Also everything in the next row's `not_estimable` column |
+| S and E, `unseen_ai` only, with both focal roles on slots common to both arms (S/E-only variant) | `win_rate` and E - S `win_rate_difference` in `unseen_ai`, `route_diversity`, `switching_rate`, `ejection_rate_after_targeted_accusation`, optimization-preference share, `diagnostic_` rows | everything in `human_present`, every contrast with H, `win_rate_interaction`, `recovery`, `joint_plan_adoption_rate`, `same_target_voting_rate` |
+| plus condition H and `human_present` (needs live human input or archived human decisions) | all of the above | `joint_plan_adoption_rate` and its H - S difference: still `not_estimable`, see the next row |
+| plus externally annotated traces with `plan` statements (`plan_id` / `room`) and `adopts_plan` on human actions; the engine and the runner emit neither, in any condition | `joint_plan_adoption_rate`, `joint_plan_adoption_rate_difference` | |
 | plus `--post-freeze-preferences FILE` (rater choices; not collected by the runner) | `post_freeze_preference_share`, `post_freeze_skip_rate` | |
 | plus replay-branch traces (`context_id`, `response_variant`; not produced by the runner) | `unsupported_repetition_rate`, `endorsed_repetition_rate`, `unsupported_repetition_recovery` (the last also needs H) | |
 
+Cross-arm contrasts use only games on `evaluation_slot_key` values common to both arms; a
+win-rate contrast is `not_estimable` when the hidden or the majority role has no common slot.
+Interrupted games stay in the per-started-game denominators as not won and are left out of
+completed-game counts, route classes and loss examples.
+
 Defaults of `offline analyze`: bootstrap seed 20261203, 10,000 replicates (`--seed`,
 `--replicates`). With a smoke run most rows are `not_estimable` or have very wide intervals:
-there is one trained game and one matched baseline game per condition. Output files are
-write-once; choose a new name to rerun.
+there is one trained game and one matched baseline game per condition. In particular the
+smoke `win_rate` and the E - S `win_rate_difference` are `not_estimable`, because one focal
+role and one slot are present. Output files are write-once; choose a new name to rerun.
 
 ## 7. Paper figure and table specifications
 

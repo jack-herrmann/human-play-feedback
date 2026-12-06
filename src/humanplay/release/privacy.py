@@ -4,8 +4,11 @@ Two export kinds exist and nothing else may be released:
 
 ``ai_trace``         full trace of an AI-only archived example. Free text is allowed
                      because every seat is a model, but the record must prove it is
-                     AI-only, use only allowlisted keys, and contain no identifier keys
-                     and no identifier-shaped strings.
+                     AI-only (every seat is listed with an explicit ``controller: llm``
+                     and every event seat is a listed seat), name a ``full_trace`` entry
+                     of the release manifest and point inside that entry's source paths,
+                     use only allowlisted keys, and contain no identifier keys and no
+                     identifier-shaped strings, ``archive_ref.relative_path`` included.
 ``human_aggregate``  one number per (metric, cell) from human-present play. Allowlisted
                      keys only; every string must be an enumerated value; no nesting; cells
                      below the minimum size are refused.
@@ -32,6 +35,7 @@ from humanplay.schemas.release import (
     SOURCE_CONDITION_OF,
     HumanAggregate,
     HumanMetric,
+    ReleaseManifest,
     SourceCollection,
 )
 
@@ -65,6 +69,13 @@ PATTERNS = {
     "url": re.compile(r"https?://\S+", re.IGNORECASE),
     "home_path": re.compile(r"/(?:Users|home)/[^/\s]+"),
     "uuid": re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE),
+}
+
+
+# Path-only checks for archive_ref.relative_path: a relative path has no leading slash, so
+# the home-directory pattern above cannot see "Users/<name>/..." in it.
+PATH_PATTERNS = {
+    "home_path": re.compile(r"(?:^|/)(?:Users|home)/[^/\s]+", re.IGNORECASE),
 }
 
 
@@ -125,6 +136,60 @@ SEAT_KEYS = frozenset({"seat", "role", "team", "controller", "model_label", "sur
 EVENT_KEYS = frozenset({"index", "round", "phase", "kind", "seat", "content", "payload", "tokens", "latency_ms"})
 
 
+def scan_archive_path(path: str, where: str = "archive_ref.relative_path") -> list[Violation]:
+    """Identifier-shaped text in an archive path: the general patterns plus the path-only ones,
+    and identifier keys used as a path segment (``user_id/...``, ``email=...``)."""
+    found = []
+    names = {name: pattern for name, pattern in PATTERNS.items() if name not in PATH_PATTERNS} | PATH_PATTERNS
+    for name, pattern in names.items():
+        if pattern.search(path):
+            found.append(Violation(code=f"identifier_pattern_{name}", where=where, detail=f"{name}-shaped text in the path"))
+    for segment in path.split("/"):
+        stem = re.split(r"[=:]", segment, maxsplit=1)[0].lower()
+        if stem in IDENTIFIER_KEYS:
+            found.append(Violation(code="identifier_key", where=where, detail=f"path segment '{stem}' names an identifier"))
+    return found
+
+
+def _check_against_manifest(record: dict, manifest: ReleaseManifest) -> list[Violation]:
+    """The record must be a ``full_trace`` entry of the manifest and point inside its source paths."""
+    entry_id = record.get("entry_id")
+    entry = next((e for e in manifest.entries if e.entry_id == entry_id), None) if isinstance(entry_id, str) else None
+    if entry is None:
+        return [Violation(code="entry_not_in_manifest", where="entry_id",
+                          detail=f"not an entry of release manifest {manifest.manifest_id}")]
+    found = []
+    if entry.release_form != "full_trace":
+        found.append(Violation(code="entry_not_full_trace", where="entry_id",
+                               detail=f"the manifest releases this entry as {entry.release_form}, not as a full trace"))
+    if entry.eligibility == "ineligible" or entry.release_status == "withheld":
+        found.append(Violation(code="entry_not_releasable", where="entry_id",
+                               detail=f"manifest says eligibility={entry.eligibility}, release_status={entry.release_status}"))
+    for key, expected in (("source_collection", entry.source_collection.value),
+                          ("source_condition", entry.source_condition),
+                          ("phase", entry.phase), ("pool", entry.pool)):
+        if record.get(key) != expected:
+            found.append(Violation(code="entry_mismatch", where=key, detail=f"the manifest entry has {key}={expected}"))
+    ref = record.get("archive_ref")
+    if isinstance(ref, dict):
+        if ref.get("archive_id") != manifest.archive_id:
+            found.append(Violation(code="entry_mismatch", where="archive_ref.archive_id",
+                                   detail=f"the manifest archive is {manifest.archive_id}"))
+        path = ref.get("relative_path")
+        allowed = [(manifest.relative(source.path), source) for source in entry.source_paths]
+        inside = isinstance(path, str) and any(
+            path == base or (source.role in {"games_dir", "run_dir"} and path.startswith(base + "/"))
+            for base, source in allowed)
+        if not inside:
+            found.append(Violation(code="archive_ref_not_in_entry", where="archive_ref.relative_path",
+                                   detail="not one of the manifest entry's source paths (or a file below its directory)"))
+        digests = {source.sha256 for base, source in allowed if base == path and source.sha256 is not None}
+        if digests and ref.get("sha256") not in digests:
+            found.append(Violation(code="entry_mismatch", where="archive_ref.sha256",
+                                   detail="differs from the sha256 the manifest records for this path"))
+    return found
+
+
 def _keys(obj: dict, allowed: frozenset[str], where: str) -> list[Violation]:
     return [
         Violation(code="key_not_allowlisted", where=f"{where}.{key}" if where else str(key), detail="remove or allowlist")
@@ -133,10 +198,17 @@ def _keys(obj: dict, allowed: frozenset[str], where: str) -> list[Violation]:
     ]
 
 
-def check_ai_trace_export(record: object) -> list[Violation]:
+def check_ai_trace_export(record: object, manifest: ReleaseManifest | None = None) -> list[Violation]:
+    """Check one full-trace export. Without the release manifest nothing can be approved:
+    the record gets ``manifest_not_checked`` in addition to whatever else is wrong with it."""
     if not isinstance(record, dict):
         return [Violation(code="not_an_object", where="", detail="export records are JSON objects")]
     found = scan_human_markers(record)
+    if manifest is None:
+        found.append(Violation(code="manifest_not_checked", where="entry_id",
+                               detail="a full trace is approved only against the release manifest; none was supplied"))
+    else:
+        found += _check_against_manifest(record, manifest)
     found += _keys(record, AI_TRACE_KEYS, "")
     found += [
         Violation(code="missing_field", where=key, detail="required in ai_trace exports")
@@ -162,18 +234,38 @@ def check_ai_trace_export(record: object) -> list[Violation]:
     if isinstance(ref, dict):
         found += _keys(ref, ARCHIVE_REF_KEYS, "archive_ref")
         path = ref.get("relative_path")
-        if not isinstance(path, str) or path.startswith("/") or ".." in path.split("/"):
+        if (not isinstance(path, str) or not path or path.startswith("/") or "\\" in path
+                or ".." in path.split("/") or re.match(r"^[A-Za-z]:", path)):
             found.append(Violation(code="archive_ref_not_relative", where="archive_ref.relative_path", detail="must be relative to the archive root"))
+        if isinstance(path, str):
+            found += scan_archive_path(path)
     elif "archive_ref" in record:
         found.append(Violation(code="bad_archive_ref", where="archive_ref", detail="expected an object"))
 
-    for index, seat in enumerate(record.get("seats") or []):
+    # Seat controllers are stated, never assumed: a seat without a controller is not known to be a model.
+    seats = record.get("seats")
+    declared: set[object] = set()
+    if not isinstance(seats, list) or not seats:
+        found.append(Violation(code="seat_controllers_missing", where="seats",
+                               detail="list every seat with controller=llm; an export without seats cannot show it is AI-only"))
+        seats = []
+    for index, seat in enumerate(seats):
         where = f"seats[{index}]"
         if not isinstance(seat, dict):
             found.append(Violation(code="not_an_object", where=where, detail="seat"))
             continue
         found += _keys(seat, SEAT_KEYS, where)
-        if seat.get("controller", "llm") != "llm":
+        number = seat.get("seat")
+        if isinstance(number, bool) or not isinstance(number, int):
+            found.append(Violation(code="seat_number_missing", where=f"{where}.seat", detail="each seat needs its integer seat number"))
+        elif number in declared:
+            found.append(Violation(code="duplicate_seat", where=f"{where}.seat", detail=f"seat {number} is listed twice"))
+        else:
+            declared.add(number)
+        if "controller" not in seat:
+            found.append(Violation(code="seat_controller_missing", where=f"{where}.controller",
+                                   detail="controller must be stated explicitly; a missing controller is not read as llm"))
+        elif seat["controller"] != "llm":
             found.append(Violation(code="pool_not_ai_only", where=f"{where}.controller", detail="every seat must be controller=llm"))
     events = record.get("events")
     if not isinstance(events, list):
@@ -186,9 +278,16 @@ def check_ai_trace_export(record: object) -> list[Violation]:
             found.append(Violation(code="not_an_object", where=where, detail="event"))
             continue
         found += _keys(event, EVENT_KEYS, where)
+        actor = event.get("seat")
+        if actor is not None and actor not in declared:
+            found.append(Violation(code="event_seat_not_declared", where=f"{where}.seat",
+                                   detail="the event names a seat with no declared controller"))
 
-    # archive_ref.relative_path is a path by design; everything else is scanned for identifiers.
-    scannable = {key: value for key, value in record.items() if key != "archive_ref"}
+    # Everything except archive_ref.relative_path gets the general scan; the path was scanned
+    # above with the path patterns (the general home-directory pattern needs a leading slash).
+    scannable = dict(record)
+    if isinstance(ref, dict):
+        scannable["archive_ref"] = {key: value for key, value in ref.items() if key != "relative_path"}
     found += scan_identifiers(scannable)
     return found
 
@@ -242,15 +341,16 @@ def check_human_aggregate(record: object) -> list[Violation]:
 # --- entry points -----------------------------------------------------------------------------
 
 
-def check_export(record: object, kind: str) -> list[Violation]:
+def check_export(record: object, kind: str, manifest: ReleaseManifest | None = None) -> list[Violation]:
+    """``manifest`` is required to approve an ``ai_trace``; ``human_aggregate`` does not use it."""
     if kind == "ai_trace":
-        return check_ai_trace_export(record)
+        return check_ai_trace_export(record, manifest)
     if kind == "human_aggregate":
         return check_human_aggregate(record)
     raise ValueError(f"unknown export kind '{kind}' (expected one of {', '.join(EXPORT_KINDS)})")
 
 
-def check_export_file(path: Path, kind: str) -> list[Violation]:
+def check_export_file(path: Path, kind: str, manifest: ReleaseManifest | None = None) -> list[Violation]:
     """Check a .jsonl (one record per line) or .json (one record or a list) export file."""
     path = Path(path)
     text = path.read_text(encoding="utf-8")
@@ -263,7 +363,7 @@ def check_export_file(path: Path, kind: str) -> list[Violation]:
         return [Violation(code="empty_export", where=str(path), detail="no records")]
     found = []
     for label, record in records:
-        for violation in check_export(record, kind):
+        for violation in check_export(record, kind, manifest):
             where = f"{label}: {violation.where}" if label else violation.where
             found.append(violation.model_copy(update={"where": where}))
     return found

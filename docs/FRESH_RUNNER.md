@@ -52,7 +52,14 @@ storage zones and `OPENROUTER_API_KEY` settings:
   and `score` is 0 whatever the focal role (`game.timeout_winner` is rejected). A sabotage
   timer that runs out is a real hidden win. A game cut off by the call budget or a model
   error still gets its trace and an unresolved outcome (`end_reason: interrupted`) before the
-  run stops; games not yet started at that point are not started.
+  run stops; games not yet started at that point are not started. Offline, an interrupted game
+  stays in the per-started-game win denominators as not won; it is not a completed game, has
+  no route class and is never used as a loss example.
+* Not emitted: plan statements and plan adoption. The engine's speak intents are `accuse`,
+  `defend`, `question` and `claim`; there is no `plan` intent, and neither model seats nor
+  human seats (live or replayed) produce `plan_id` or `adopts_plan`. `joint_plan_adoption_rate`
+  therefore requires externally annotated traces and is `not_estimable` on every trace this
+  runner writes, human-present games included.
 
 ## Output (`data/fresh/<run_id>/`, `traces/fresh/<run_id>/`)
 
